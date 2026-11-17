@@ -6,26 +6,27 @@ NAMESPACE=jcook3701
 # PROJECT=source
 # PROJECT=pkgs
 # PROJECT=utils
-PROJECT=docker
+# PROJECT=docker
 # PROJECT=homelab
 # PROJECT=lab
-
-LICENSE="AGPL-3.0-or-later"
+# PROJECT=
+LICENSE="GPL-3.0-or-later"
 
 BRANCH=main
 
 # Note: Github Docs Cookiecutter Project
 # cookiecutter git@github.com:jcook3701/github-docs-cookiecutter.git --checkout develop
-rm -rf $NAMESPACE.$PROJECT/
-source ~/projects/nutri-matic/.venv/bin/activate
+rm -rf "$NAMESPACE.$PROJECT/"
+# shellcheck disable=SC1091
+source "$HOME/projects/nutri-matic/.venv/bin/activate"
 # Note: Ansible Galaxy Cookiecutter Project
 cookiecutter git@github.com:jcook3701/ansible-galaxy-cookiecutter.git \
-	--checkout $BRANCH \
+	--checkout "$BRANCH" \
 	--no-input \
-	--output-dir ~/projects/ \
-	project_name=$PROJECT \
+	--output-dir "$HOME/projects/" \
+	project_name="$PROJECT" \
 	description="Ansible Galaxy collection used to install docker packages." \
-	license=$LICENSE
+	license="$LICENSE"
 
 deactivate
 
