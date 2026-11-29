@@ -257,12 +257,23 @@ def test_ci_keeps_auxiliary_checkout_outside_source_tree() -> None:
         if step["name"].startswith("Check out ") and step["name"] != "Check out Cookie Factory"
     }
     assert auxiliary_paths == {
+        "dictionary",
         "templates/ansible-galaxy-cookiecutter",
         "templates/cookiecutter-cookiecutter",
         "templates/github-docs-cookiecutter",
         "templates/python3-cookiecutter",
         "templates/sphinx-cookiecutter",
     }
+    dictionary_inputs = steps["Check out shared spelling dictionary"]["with"]
+    assert dictionary_inputs["repository"] == "cookscodeinc/cspell-dictionary"
+    assert dictionary_inputs["ref"] == "b91634073d24affcf615898121514b2fa9c0f1ba"
+    verification = steps["Verify offline dictionary snapshot"]["run"]
+    assert "cmp ../dictionary/cspell.json vendor/cspell-dictionary/cspell.json" in verification
+    assert (
+        "cmp ../dictionary/dictionaries/cookscodeinc.txt "
+        "vendor/cspell-dictionary/dictionaries/cookscodeinc.txt"
+    ) in verification
+    assert "cmp ../dictionary/LICENSE.md vendor/cspell-dictionary/LICENSE.md" in verification
     build_inputs = steps["Build test toolchain"]["with"]
     assert build_inputs["context"] == "./cookie-factory"
     assert build_inputs["file"] == "./cookie-factory/docker/Dockerfile"
