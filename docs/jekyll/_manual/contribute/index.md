@@ -13,8 +13,8 @@ Cookie Factory contributions should preserve the container boundaries and keep
 the host dependency-free workflow working.
 
 - Read the [developer guide]({% link _manual/contribute/developer-guide.md %}).
-- Read the repository's [contribution guide](https://github.com/cookscodeinc/cookie-factory/blob/master/.github/CONTRIBUTING.md)
-  and [Contributor License Agreement](https://github.com/cookscodeinc/cookie-factory/blob/master/.github/CLA.md).
+- Read the repository's [contribution guide](https://github.com/cookscodeinc/cookie-factory/blob/main/.github/CONTRIBUTING.md)
+  and [Contributor License Agreement](https://github.com/cookscodeinc/cookie-factory/blob/main/cla/v2/agreement.md).
 - Keep shell scripts strict, quoted, and safe around recursive deletion.
 - Keep the `test` service network-disabled and source mounts read-only.
 - Pin dependency versions and update lockfiles deliberately.

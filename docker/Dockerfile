@@ -37,6 +37,7 @@ RUN apt-get update \
         ca-certificates \
         curl \
         git \
+        jq \
         libssl-dev \
         make \
         ruby-dev \
