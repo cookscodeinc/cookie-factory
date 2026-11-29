@@ -14,8 +14,8 @@ PROJECT="${PROJECT:-Cookie Factory}"
 PROJECT_SLUG="${PROJECT_SLUG:-cookie-factory}"
 # PROJECT="the-cook-family-comedy"
 
-COOKIE_REPO="${COOKIE_REPO:-git@github.com:jcook3701/github-docs-cookiecutter.git}"
-BRANCH="${BRANCH-feat-024}"
+COOKIE_REPO="${COOKIE_REPO:-git@github.com:cookscodeinc/github-docs-cookiecutter.git}"
+BRANCH="${BRANCH-main}"
 
 SITE_TYPE="${SITE_TYPE:-documentation}"
 PAGES_SITE_TYPE="${PAGES_SITE_TYPE:-project}"
@@ -27,7 +27,7 @@ DESCRIPTION="${DESCRIPTION:-}"
 GITHUB_ORG="${GITHUB_ORG:-cookscodeinc}"
 LICENSE="${LICENSE:-GPL-3.0-or-later}"
 PUB_YEAR="${PUB_YEAR:-2026}"
-THEME="${THEME:-just-the-docs/just-the-docs@v0.11.0}"
+THEME="${THEME:-just-the-docs/just-the-docs@v0.12.0}"
 TEMPLATE_TYPE="${TEMPLATE_TYPE:-cookiecutter}"
 
 if [[ -z "$COMPANY" ]]; then
@@ -90,7 +90,7 @@ if [[ -n "$INSTALL_DIR" ]]; then
 		printf 'Refusing to replace an unsafe documentation path: %q\n' "$INSTALL_DIR" >&2
 		exit 1
 	fi
-	if [[ -n "$GEMFILE_LOCK_SOURCE" && ! -f "$GEMFILE_LOCK_SOURCE" ]]; then
+	if [[ -n "$GEMFILE_LOCK_SOURCE" && ( ! -f "$GEMFILE_LOCK_SOURCE" || ! -f "${GEMFILE_LOCK_SOURCE%.lock}" ) ]]; then
 		printf 'Gemfile lock source not found: %s\n' "$GEMFILE_LOCK_SOURCE" >&2
 		exit 1
 	fi
@@ -100,6 +100,8 @@ if [[ -n "$INSTALL_DIR" ]]; then
 	cp -a -- "$GENERATED_PROJECT" "$install_staging"
 	rm -rf -- "$install_staging/.github"
 	if [[ -n "$GEMFILE_LOCK_SOURCE" ]]; then
+		# Install the matching pinned Gemfile and lock together.
+		cp -- "${GEMFILE_LOCK_SOURCE%.lock}" "$install_staging/Gemfile"
 		cp -- "$GEMFILE_LOCK_SOURCE" "$install_staging/Gemfile.lock"
 	fi
 	rm -rf -- "$INSTALL_DIR"

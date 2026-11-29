@@ -19,14 +19,11 @@ dev: config ## Start the VS Code development service.
 
 docs-generate: config ## Regenerate docs/jekyll from the mounted GitHub Docs template.
 	docker compose run --rm \
-		--env BRANCH= \
 		--env CI=1 \
-		--env COOKIE_REPO=/templates/github-doc-cookiecutter \
 		--env GEMFILE_LOCK_SOURCE=/workspace/docker/Gemfile.lock \
 		--env INSTALL_DIR=/workspace/docs/jekyll \
 		--env OUTPUT_DIR=/workspace/build \
-		--env PYTHON_ACTIVATE= \
-		dev /workspace/github-docs-cookie.sh
+		dev /workspace/cookie-factory.sh generate-docs $(if $(REF),--ref "$(REF)")
 
 templates-list: config ## List every enabled and disabled Cookiecutter template.
 	docker compose run --rm dev /workspace/cookie-factory.sh list
@@ -37,7 +34,7 @@ templates-validate: config ## Validate the catalog and all enabled local checkou
 generate: config ## Generate TEMPLATE into build/generated with catalog defaults.
 	@test -n "$(TEMPLATE)" || { printf '%s\n' 'Usage: make generate TEMPLATE=<id>'; exit 2; }
 	docker compose run --rm dev \
-		/workspace/cookie-factory.sh generate "$(TEMPLATE)" --output-dir /workspace/build/generated
+		/workspace/cookie-factory.sh generate "$(TEMPLATE)" --output-dir /workspace/build/generated $(if $(REF),--ref "$(REF)")
 
 down: ## Stop the development stack without deleting its home volume.
 	docker compose down

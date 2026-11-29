@@ -204,10 +204,9 @@ software version or release.
 
 ## Template catalog and generation
 
-`cookiecutters.yml` is the canonical inventory. It records the personal source
-owner plus each local directory, GitHub repository, tested ref, enablement state,
-and upstream test interface. This keeps template ownership independent from the
-Cookie Factory repository owner.
+`cookiecutters.yml` is the canonical inventory. It records the organization source
+owner plus each local directory, GitHub repository, default branch ref, enablement state,
+and upstream test interface. The enabled templates and Cookie Factory are owned by `cookscodeinc`.
 
 Validate the catalog and its read-only local checkouts with:
 
@@ -220,6 +219,9 @@ Generate an enabled template with its defaults into `build/generated`:
 
 ```shell
 make generate TEMPLATE=python3
+
+# Generate from an alternate fetched branch
+make generate TEMPLATE=python3 REF=develop
 ```
 
 Use the generic wrapper for context overrides:
@@ -251,12 +253,9 @@ is present:
 Container and CI callers override paths without modifying the script:
 
 ```shell
-CI=1 \
-COOKIE_REPO=/templates/github-doc-cookiecutter \
-BRANCH= \
-PYTHON_ACTIVATE= \
-OUTPUT_DIR=/output \
-./github-docs-cookie.sh
+docker compose run --rm \
+  --env CI=1 --env OUTPUT_DIR=/workspace/build \
+  dev /workspace/cookie-factory.sh generate-docs
 ```
 
 The representative build generates Cookie Factory documentation using the
@@ -265,6 +264,8 @@ checked-in site from the mounted `github-docs-cookiecutter` checkout with:
 
 ```shell
 make docs-generate
+# Test an alternate fetched documentation ref.
+make docs-generate REF=develop
 ```
 
 The generated source is installed at `docs/jekyll`. Review the resulting diff
@@ -293,7 +294,7 @@ Maintained by Jared W. Cook for Cook's Code, Inc.
 ## Contributing and security
 
 Contributions are welcome. Read the [contribution guide](.github/CONTRIBUTING.md)
-and [Contributor License Agreement](.github/CLA.md) before opening a pull
+and [Contributor License Agreement](cla/v2/agreement.md) before opening a pull
 request. Report suspected vulnerabilities privately according to the
 [security policy](.github/SECURITY.md). Community participation is governed by
 the [Cook's Code, Inc. Code of Conduct](https://github.com/cookscodeinc/.github/blob/main/CODE_OF_CONDUCT.md).
@@ -303,3 +304,13 @@ the [Cook's Code, Inc. Code of Conduct](https://github.com/cookscodeinc/.github/
 Cookie Factory is free software licensed under the GNU General Public License,
 version 3 or later (`GPL-3.0-or-later`). See [LICENSE.md](LICENSE.md) for the
 complete license terms.
+
+## Testing alternate template refs
+
+The default catalog refs follow each repository's default branch. Fetch alternate refs on the host first. Cookie Factory exports committed snapshots into disposable storage, leaving sibling checkouts unchanged.
+
+```shell
+./cookie-factory.sh test-all --ref python3=develop --ref ansible-galaxy=develop
+```
+
+The GitHub Actions Container tests workflow also accepts optional per-template ref inputs when dispatched manually. Ordinary pull requests and releases use the catalog defaults.

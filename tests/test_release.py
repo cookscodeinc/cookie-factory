@@ -259,7 +259,7 @@ def test_ci_keeps_auxiliary_checkout_outside_source_tree() -> None:
     assert auxiliary_paths == {
         "templates/ansible-galaxy-cookiecutter",
         "templates/cookiecutter-cookiecutter",
-        "templates/github-doc-cookiecutter",
+        "templates/github-docs-cookiecutter",
         "templates/python3-cookiecutter",
         "templates/sphinx-cookiecutter",
     }

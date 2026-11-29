@@ -9,8 +9,12 @@ Contributions are welcome. By participating, you agree to follow the
 - Open an issue before starting a large change or changing a public interface.
 - Do not include credentials, personal data, generated build output, or changes
   to sibling template repositories.
-- Read and accept the [Contributor License Agreement](CLA.md). The CLA workflow
+- Read and accept the [Contributor License Agreement](../cla/v2/agreement.md). The CLA workflow
   will provide signing instructions on your first pull request.
+
+  ```text
+  I have read the Cookie Factory CLA v2.0 and I hereby sign the CLA
+  ```
 
 ## Development workflow
 

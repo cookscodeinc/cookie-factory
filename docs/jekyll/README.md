@@ -12,7 +12,7 @@
 
 Cookie Factory provides repeatable wrapper scripts for generating Cook's Code
 projects. Its Docker Compose toolchain validates the wrappers against the
-`feat-024` GitHub Docs Cookiecutter without requiring Python, Ruby, Bundler,
+default-branch GitHub Docs Cookiecutter without requiring Python, Ruby, Bundler,
 Jekyll, Node.js, or linting tools on the host.
 
 ## What it provides
@@ -42,7 +42,7 @@ The complete Cookie Factory documentation is available on the
 Read the repository's
 [contribution guide](https://github.com/cookscodeinc/cookie-factory/blob/master/.github/CONTRIBUTING.md)
 and
-[Contributor License Agreement](https://github.com/cookscodeinc/cookie-factory/blob/master/.github/CLA.md)
+[Contributor License Agreement](https://github.com/cookscodeinc/cookie-factory/blob/master/cla/v2/agreement.md)
 before opening a pull request.
 
 ## License

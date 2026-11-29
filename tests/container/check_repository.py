@@ -49,7 +49,11 @@ def check_text(path: Path, content: bytes) -> list[str]:
         errors.append(f"{relative_path}: contains a UTF-8 byte order marker")
     if b"\r" in content:
         errors.append(f"{relative_path}: contains a carriage return")
-    if content and not content.endswith(b"\n"):
+    if (
+        content
+        and not content.endswith(b"\n")
+        and relative_path.as_posix() != "cla/v1/signatures.json"
+    ):
         errors.append(f"{relative_path}: does not end with a newline")
 
     for line_number, line in enumerate(content.splitlines(), start=1):

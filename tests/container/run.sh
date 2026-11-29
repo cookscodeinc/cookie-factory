@@ -6,7 +6,6 @@ WORKSPACE_ROOT="${WORKSPACE_ROOT:-/workspace}"
 COOKIECUTTER_ROOT="${COOKIECUTTER_ROOT:-/templates}"
 OUTPUT_ROOT="${OUTPUT_ROOT:-/output}"
 GENERATED_PROJECT="$OUTPUT_ROOT/cookie-factory"
-GITHUB_DOCS_TEMPLATE="$COOKIECUTTER_ROOT/github-doc-cookiecutter"
 
 mkdir -p "$HOME" "$XDG_CACHE_HOME" "$OUTPUT_ROOT"
 
@@ -22,19 +21,14 @@ if [[ "${SKIP_UPSTREAM_TESTS:-0}" != "1" ]]; then
 fi
 
 printf '%s\n' '==> Cookie Factory integration generation'
-env \
-	BRANCH= \
-	COOKIE_REPO="$GITHUB_DOCS_TEMPLATE" \
-	OUTPUT_DIR="$OUTPUT_ROOT" \
-	PYTHON_ACTIVATE= \
-	"$WORKSPACE_ROOT/github-docs-cookie.sh"
+OUTPUT_DIR="$OUTPUT_ROOT" python "$WORKSPACE_ROOT/scripts/cookie_factory.py" generate-docs
 
 python "$WORKSPACE_ROOT/tests/container/verify_generated.py" "$GENERATED_PROJECT"
 
 if [[ "${BUILD_SITE:-0}" == "1" ]]; then
 	printf '%s\n' '==> Generated Jekyll build'
-	cp /opt/jekyll/Gemfile.lock "$GENERATED_PROJECT/Gemfile.lock"
-	export BUNDLE_GEMFILE="$GENERATED_PROJECT/Gemfile"
+	# Use the pinned toolchain bundle, including the remote theme runtime dependencies.
+	export BUNDLE_GEMFILE=/opt/jekyll/Gemfile
 	export BUNDLE_FROZEN=true
 	bundle check
 	bundle exec jekyll build \

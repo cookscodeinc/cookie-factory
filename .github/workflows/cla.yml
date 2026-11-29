@@ -1,22 +1,20 @@
 # SPDX-FileCopyrightText: Copyright (c) 2026, Cook's Code, Inc.
 # SPDX-License-Identifier: GPL-3.0-or-later
 ---
-name: CLA Assistant
-
+name: "CLA Assistant"
 on:
   issue_comment:
     types: [created]
   pull_request_target:
-    types:
-      - opened
-      - closed
-      - reopened
-      - synchronize
+    types: [opened, closed, reopened, synchronize]
 
+# explicitly configure permissions, in case your GITHUB_TOKEN
+# workflow permissions are set to read-only in repository settings
 permissions:
   actions: write
   contents: write
   pull-requests: write
+  issues: write
   statuses: write
 
 concurrency:
@@ -27,25 +25,66 @@ jobs:
   CLAAssistant:
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    if: >-
+      (github.event_name == 'issue_comment' &&
+      github.event.issue.pull_request != null &&
+      (github.event.comment.body == 'recheck' ||
+      github.event.comment.body ==
+      'I have read the Cookie Factory CLA v2.0 and I hereby sign the CLA')) ||
+      (github.event_name == 'pull_request_target' &&
+      (github.event.action != 'closed' || github.event.pull_request.merged == true))
     steps:
-      - name: CLA Assistant
-        if: >-
-          github.event_name == 'pull_request_target' ||
-          (github.event.issue.pull_request &&
-          (github.event.comment.body == 'recheck' ||
-          github.event.comment.body == 'I have read the CLA Document and I hereby sign the CLA'))
-        # Privileged pull_request_target actions must remain pinned to a commit.
-        # contributor-license/cla-action v1.0.0
-        uses: contributor-license/cla-action@2e483ec09841118c52af4716e8875eb9832d1dd2
+      - name: Verify versioned agreement is published
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          actual=$(gh api --method GET "repos/$GITHUB_REPOSITORY/contents/cla/v2/agreement.md" \
+            -f ref=master --jq .sha)
+          if [[ "$actual" != "d68a65b579880a3601e07dd8e3108e4fb75d956c" ]]; then
+            echo "CLA V2 agreement is not the reviewed version." >&2
+            exit 1
+          fi
+      - name: Initialize signature storage if missing
+        if: github.event.action != 'closed'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SIGNATURE_BRANCH: "cla-signatures"
+          SIGNATURE_PATH: "cla/v2/signatures.json"
+        run: |
+          set -euo pipefail
+          endpoint="repos/$GITHUB_REPOSITORY/contents/$SIGNATURE_PATH"
+          if result=$(gh api --method GET "$endpoint" -f ref="$SIGNATURE_BRANCH" --silent 2>&1); then
+            exit 0
+          fi
+          if [[ "$result" != *"HTTP 404"* ]]; then
+            printf '%s\n' "$result" >&2
+            exit 1
+          fi
+          content=$(printf '%s\n' '{"signedContributors":[]}' | base64 -w 0)
+          # The absence of a file SHA ensures this request cannot overwrite a record.
+          if ! gh api --method PUT "$endpoint" \
+            -f branch="$SIGNATURE_BRANCH" \
+            -f message="chore: initialize contribution signature storage" \
+            -f content="$content" --silent; then
+            # Another run may have initialized storage in the meantime.
+            gh api --method GET "$endpoint" -f ref="$SIGNATURE_BRANCH" --silent
+          fi
+      - name: "CLA Assistant"
+        uses: contributor-assistant/github-action@ca4a40a7d1004f18d9960b404b97e5f30a505a08
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          path-to-signatures: cla/v1/signatures.json
+          # New agreement versions require separate signature records.
+          path-to-signatures: "cla/v2/signatures.json"
           path-to-document: >-
-            https://github.com/cookscodeinc/cookie-factory/blob/master/.github/CLA.md
-          branch: cla-signatures
-          allowlist: jcook3701,github-actions[bot],dependabot[bot]
-          create-file-commit-message: "chore(CLA): create signature record"
-          signed-commit-message: "chore(CLA): $contributorName signed the CLA"
+            https://github.com/cookscodeinc/cookie-factory/blob/master/cla/v2/agreement.md
+          # This branch must allow signature commits from GITHUB_TOKEN.
+          branch: "cla-signatures"
+          # Exact account names only; do not exempt arbitrary usernames containing "bot".
+          allowlist: "jcook3701,cookscodeinc-bot,github-actions[bot],dependabot[bot]"
+          custom-pr-sign-comment: "I have read the Cookie Factory CLA v2.0 and I hereby sign the CLA"
+          create-file-commit-message: "chore(CLA): Create v2 signature records."
+          signed-commit-message: "chore(CLA): $contributorName has signed the v2 CLA."
           lock-pullrequest-aftermerge: true
           use-dco-flag: false

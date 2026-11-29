@@ -19,7 +19,7 @@ def main() -> None:
     expected = {
         "baseurl": "/cookie-factory",
         "license": "GPL-3.0-or-later",
-        "remote_theme": "just-the-docs/just-the-docs@v0.11.0",
+        "remote_theme": "just-the-docs/just-the-docs@v0.12.0",
         "repository": "cookscodeinc/cookie-factory",
         "site_type": "documentation",
         "theme_family": "just_the_docs",
