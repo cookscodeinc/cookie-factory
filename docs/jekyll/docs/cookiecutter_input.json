@@ -1,6 +1,6 @@
 {
   "__year_range": "2026",
-  "_checkout": null,
+  "_checkout": "main",
   "_copy_without_render": ["_includes/*"],
   "_default_branch": "master",
   "_extensions": [
@@ -14,8 +14,7 @@
     "trim_blocks": true
   },
   "_output_dir": "/workspace/build",
-  "_repo_dir": "/templates/github-doc-cookiecutter",
-  "_template": "/templates/github-doc-cookiecutter",
+  "_template": "https://github.com/cookscodeinc/github-docs-cookiecutter.git",
   "author": "Jared W. Cook",
   "buymeacoffee_username": "jcook3701",
   "company": "Cook's Code, Inc.",
@@ -39,7 +38,7 @@
   "repo_url": "https://github.com/cookscodeinc/cookie-factory",
   "site_type": "documentation",
   "template_type": "cookiecutter",
-  "theme": "just-the-docs/just-the-docs@v0.11.0",
+  "theme": "just-the-docs/just-the-docs@v0.12.0",
   "timezone": "America/Los_Angeles",
   "twitter_username": "",
   "version": "0.1.0"
