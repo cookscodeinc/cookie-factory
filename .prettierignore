@@ -4,3 +4,6 @@ docker/requirements-test.txt
 LICENSE.md
 node_modules/
 cla/v1/signatures.json
+
+# Preserve the byte-exact canonical dictionary snapshot.
+vendor/cspell-dictionary/cspell.json
