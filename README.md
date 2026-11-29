@@ -189,10 +189,12 @@ the failed validation without moving or force-pushing the tag. Put any required
 fix in a new reviewed `main` commit, choose a new semantic version, and create
 a new tag. Never overwrite or reuse a published version.
 
-The default-branch ruleset protects `main` against deletion and force-pushes.
-Maintainers use reviewed pull requests and passing **Container tests / verify**
-and CLA checks before promotion; the CLA workflow needs signature-only writes
-to the default branch. Protect tags matching `v*` by
+Protect `main` and `develop` against deletion and force-pushes, require pull
+requests, require passing **Container tests / verify** and **CLAAssistant**
+checks, and require branches to be up to date before merging. The separate
+`cla-signatures` branch permits automated signature commits without weakening
+source-branch protection. Protect it from deletion and force-pushes without
+requiring pull requests or CI. Protect tags matching `v*` by
 restricting creation to maintainers and blocking updates and deletion. Protect
 the `github-release` environment with the desired reviewer approval. Release
 tooling uses GitHub's repository context, so moving the repository to an

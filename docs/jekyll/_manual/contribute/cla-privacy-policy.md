@@ -33,7 +33,7 @@ legal identity behind the account.
 ## Public storage and sharing
 
 Version 2 signatures are stored in `cla/v2/signatures.json` on the public
-default branch of the Cookie Factory repository. Earlier records are retained separately. The signing comment,
+`cla-signatures` branch of the Cookie Factory repository. Earlier records are retained separately. The signing comment,
 pull request, and related workflow logs are also processed and hosted by
 GitHub. These records may be publicly accessible, copied, indexed, and archived
 by GitHub and other parties.

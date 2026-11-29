@@ -71,10 +71,11 @@ This keeps every published version reproducible and auditable.
 
 ### Protect the release path
 
-The default-branch ruleset protects `main` from deletion and force-pushes.
-Maintainers promote reviewed changes only after the **Container tests / verify**
-and CLA checks pass. Default-branch signature writes remain available to the
-CLA workflow. A tag ruleset for `v*` should restrict creation to
+Protect `main` and `develop` against deletion and force-pushes, require pull
+requests and up-to-date branches, and require the **Container tests / verify**
+and **CLAAssistant** checks. The CLA workflow writes only to the dedicated
+`cla-signatures` branch, which permits direct signature commits while remaining
+protected against deletion and force-pushes. A tag ruleset for `v*` should restrict creation to
 maintainers and prevent tag updates or deletion. Configure the `github-release`
 environment with the desired reviewer approval. The workflow obtains the owner
 and repository from GitHub Actions context, so an organization transfer does
