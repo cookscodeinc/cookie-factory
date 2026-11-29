@@ -7,8 +7,30 @@ on:
     branches:
       - develop
       - "feat-*"
+      - main
       - master
   workflow_dispatch:
+    inputs:
+      github_docs_ref:
+        description: "GitHub Docs test ref (leave empty for default branch)"
+        type: string
+        required: false
+      python3_ref:
+        description: "Python 3 test ref (leave empty for default branch)"
+        type: string
+        required: false
+      cookiecutter_ref:
+        description: "Cookiecutter test ref (leave empty for default branch)"
+        type: string
+        required: false
+      sphinx_ref:
+        description: "Sphinx test ref (leave empty for default branch)"
+        type: string
+        required: false
+      ansible_galaxy_ref:
+        description: "Ansible Galaxy test ref (leave empty for default branch)"
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -29,7 +51,7 @@ jobs:
       COOKIECUTTER_ROOT: ${{ github.workspace }}/templates
       LOCAL_GID: "1000"
       LOCAL_UID: "1000"
-      TEMPLATE_REPOSITORY_OWNER: jcook3701
+      TEMPLATE_REPOSITORY_OWNER: cookscodeinc
 
     steps:
       # Keep the source and auxiliary templates as siblings. Filesystem-glob
@@ -38,41 +60,47 @@ jobs:
         uses: actions/checkout@v7
         with:
           path: cookie-factory
+          persist-credentials: false
 
       - name: Check out GitHub Docs Cookiecutter
         uses: actions/checkout@v7
         with:
           repository: ${{ env.TEMPLATE_REPOSITORY_OWNER }}/github-docs-cookiecutter
-          ref: feat-024
-          path: templates/github-doc-cookiecutter
+          ref: ${{ inputs.github_docs_ref || 'main' }}
+          path: templates/github-docs-cookiecutter
+          persist-credentials: false
 
       - name: Check out Python 3 Cookiecutter
         uses: actions/checkout@v7
         with:
           repository: ${{ env.TEMPLATE_REPOSITORY_OWNER }}/python3-cookiecutter
-          ref: feat-003
+          ref: ${{ inputs.python3_ref || 'main' }}
           path: templates/python3-cookiecutter
+          persist-credentials: false
 
       - name: Check out Cookiecutter Cookiecutter
         uses: actions/checkout@v7
         with:
           repository: ${{ env.TEMPLATE_REPOSITORY_OWNER }}/cookiecutter-cookiecutter
-          ref: feat-033
+          ref: ${{ inputs.cookiecutter_ref || 'main' }}
           path: templates/cookiecutter-cookiecutter
+          persist-credentials: false
 
       - name: Check out Sphinx Cookiecutter
         uses: actions/checkout@v7
         with:
           repository: ${{ env.TEMPLATE_REPOSITORY_OWNER }}/sphinx-cookiecutter
-          ref: feat-008
+          ref: ${{ inputs.sphinx_ref || 'main' }}
           path: templates/sphinx-cookiecutter
+          persist-credentials: false
 
       - name: Check out Ansible Galaxy Cookiecutter
         uses: actions/checkout@v7
         with:
           repository: ${{ env.TEMPLATE_REPOSITORY_OWNER }}/ansible-galaxy-cookiecutter
-          ref: feat-011
+          ref: ${{ inputs.ansible_galaxy_ref || 'main' }}
           path: templates/ansible-galaxy-cookiecutter
+          persist-credentials: false
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
@@ -95,7 +123,7 @@ jobs:
         run: docker compose run --rm lint
 
       - name: Run offline verification
-        run: docker compose run --rm test
+        run: docker compose run --rm --env TEMPLATE_USE_CHECKED_OUT_REFS=1 test
 
       - name: Build generated Jekyll site
-        run: docker compose run --rm site-test
+        run: docker compose run --rm --env TEMPLATE_USE_CHECKED_OUT_REFS=1 site-test

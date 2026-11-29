@@ -1,14 +1,14 @@
 #!/bin/bash
 
 # Note: Github Docs Cookiecutter Project
-# cookiecutter git@github.com:jcook3701/github-docs-cookiecutter.git --checkout develop
+# cookiecutter git@github.com:cookscodeinc/github-docs-cookiecutter.git --checkout develop
 
 
 # Note: Python3 Cookiecutter Project
 LICENSE="GPL-3.0-or-later"
 
-cookiecutter git@github.com:jcook3701/python3-cookiecutter.git \
-	--checkout develop \
+cookiecutter git@github.com:cookscodeinc/python3-cookiecutter.git \
+	--checkout "${BRANCH:-main}" \
 	--no-input \
 	project_name="testing" \
 	description="Cookiecutter utilities for jcook3701's cookiecutter templates." \

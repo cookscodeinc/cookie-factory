@@ -11,7 +11,7 @@ parent: "Tutorials"
 
 Set `COOKIECUTTER_ROOT` in `.env` to the absolute parent of the cataloged
 template checkouts. Cookie Factory mounts that parent read-only at `/templates`;
-the GitHub Docs entry resolves to `/templates/github-doc-cookiecutter`.
+the GitHub Docs entry resolves to `/templates/github-docs-cookiecutter`.
 
 Generate the documentation site with:
 
@@ -25,7 +25,7 @@ Cookie Factory defaults:
 - Project: `Cookie Factory`
 - Site type: `documentation`
 - Pages type: `project`
-- Theme: `just-the-docs/just-the-docs@v0.11.0`
+- Theme: `just-the-docs/just-the-docs@v0.12.0`
 - License: `GPL-3.0-or-later`
 - Destination: `docs/jekyll`
 
