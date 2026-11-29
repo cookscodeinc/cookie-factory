@@ -102,6 +102,20 @@ jobs:
           path: templates/ansible-galaxy-cookiecutter
           persist-credentials: false
 
+      - name: Check out shared spelling dictionary
+        uses: actions/checkout@v7
+        with:
+          repository: cookscodeinc/cspell-dictionary
+          ref: b91634073d24affcf615898121514b2fa9c0f1ba
+          path: dictionary
+          persist-credentials: false
+
+      - name: Verify offline dictionary snapshot
+        run: |
+          cmp ../dictionary/cspell.json vendor/cspell-dictionary/cspell.json
+          cmp ../dictionary/dictionaries/cookscodeinc.txt vendor/cspell-dictionary/dictionaries/cookscodeinc.txt
+          cmp ../dictionary/LICENSE.md vendor/cspell-dictionary/LICENSE.md
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
