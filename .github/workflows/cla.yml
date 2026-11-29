@@ -37,11 +37,12 @@ jobs:
       - name: Verify versioned agreement is published
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          AGREEMENT_BRANCH: ${{ github.event.repository.default_branch }}
         run: |
           set -euo pipefail
           actual=$(gh api --method GET "repos/$GITHUB_REPOSITORY/contents/cla/v2/agreement.md" \
-            -f ref=master --jq .sha)
-          if [[ "$actual" != "d68a65b579880a3601e07dd8e3108e4fb75d956c" ]]; then
+            -f ref="$AGREEMENT_BRANCH" --jq .sha)
+          if [[ "$actual" != "cdf00e15ea1c3d37b6970db41a62a308910ee0ba" ]]; then
             echo "CLA V2 agreement is not the reviewed version." >&2
             exit 1
           fi
@@ -49,7 +50,7 @@ jobs:
         if: github.event.action != 'closed'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          SIGNATURE_BRANCH: "cla-signatures"
+          SIGNATURE_BRANCH: ${{ github.event.repository.default_branch }}
           SIGNATURE_PATH: "cla/v2/signatures.json"
         run: |
           set -euo pipefail
@@ -78,9 +79,9 @@ jobs:
           # New agreement versions require separate signature records.
           path-to-signatures: "cla/v2/signatures.json"
           path-to-document: >-
-            https://github.com/cookscodeinc/cookie-factory/blob/master/cla/v2/agreement.md
+            https://github.com/${{ github.repository }}/blob/${{ github.event.repository.default_branch }}/cla/v2/agreement.md
           # This branch must allow signature commits from GITHUB_TOKEN.
-          branch: "cla-signatures"
+          branch: ${{ github.event.repository.default_branch }}
           # Exact account names only; do not exempt arbitrary usernames containing "bot".
           allowlist: "jcook3701,cookscodeinc-bot,github-actions[bot],dependabot[bot]"
           custom-pr-sign-comment: "I have read the Cookie Factory CLA v2.0 and I hereby sign the CLA"
