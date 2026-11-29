@@ -11,9 +11,7 @@
         "node_modules/**",
         "package-lock.json"
     ],
-    "flagWords": [
-        "hte"
-    ],
+    "flagWords": ["hte"],
     "dictionaries": [
         "bash",
         "companies",
@@ -33,7 +31,5 @@
         "softwareTerms",
         "typescript"
     ],
-    "import": [
-        "https://raw.githubusercontent.com/cookscodeinc/cspell-dictionary/b91634073d24affcf615898121514b2fa9c0f1ba/cspell.json"
-    ]
+    "import": ["./vendor/cspell-dictionary/cspell.json"]
 }
