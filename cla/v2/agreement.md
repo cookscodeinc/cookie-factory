@@ -86,7 +86,7 @@ title, and interest in and to Your Contributions.
    accepted this Agreement; it does not independently verify a person's legal
    identity.
 
-The [CLA Privacy Policy](https://github.com/cookscodeinc/cookie-factory/blob/master/cla/v2/privacy.md) describes the signature metadata
+The [CLA Privacy Policy](https://github.com/cookscodeinc/cookie-factory/blob/HEAD/cla/v2/privacy.md) describes the signature metadata
 collected and how it is used. Questions about this Agreement may be sent to
 [Cook's Code, Inc.](mailto:cookscodeinc+github@gmail.com).
 
