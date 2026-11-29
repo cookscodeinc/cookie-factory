@@ -119,7 +119,7 @@ VS Code Dev Container
         +-- Jekyll Build
         |
         v
- Merge into master
+ Merge into main
         |
         v
  Create Version Tag
@@ -136,7 +136,7 @@ VS Code Dev Container
 
 Ordinary branch pushes and pull requests can run container verification, but
 they cannot publish a release. Only a manually created semantic version tag on
-a commit reachable from `master` starts the release workflow.
+a commit reachable from `main` starts the release workflow.
 
 ## Preparing a release
 
@@ -148,7 +148,7 @@ release must not change generated-project versions.
 1. Choose the next version: increment MAJOR for incompatible changes, MINOR for
    backward-compatible features, or PATCH for backward-compatible fixes.
 2. Update `VERSION` in the release-preparation change, complete review, and
-   merge it into `master`. The clean `master` checkout must contain the exact
+   merge it into `main`. The clean `main` checkout must contain the exact
    version that will be tagged.
 3. Build the pinned toolchain and validate the candidate:
 
@@ -173,7 +173,7 @@ release must not change generated-project versions.
    ```
 
 6. Monitor **Publish GitHub Release** in GitHub Actions. It validates the tag,
-   confirms the commit is reachable from `master`, rejects duplicate releases,
+   confirms the commit is reachable from `main`, rejects duplicate releases,
    reruns the container workflow, regenerates the notes, and publishes with
    `gh release create --verify-tag` only after all checks pass.
 7. Confirm the entry and notes on the repository's **Releases** page.
@@ -186,11 +186,15 @@ variable `RELEASE_ALLOW_PRERELEASE=true` and use
 
 Treat published tags and releases as immutable. If a workflow fails, diagnose
 the failed validation without moving or force-pushing the tag. Put any required
-fix in a new reviewed `master` commit, choose a new semantic version, and create
+fix in a new reviewed `main` commit, choose a new semantic version, and create
 a new tag. Never overwrite or reuse a published version.
 
-Recommended GitHub rulesets protect `master` with pull requests and the
-required **Container tests / verify** check. Protect tags matching `v*` by
+Protect `main` and `develop` against deletion and force-pushes, require pull
+requests, require passing **Container tests / verify** and **CLAAssistant**
+checks, and require branches to be up to date before merging. The separate
+`cla-signatures` branch permits automated signature commits without weakening
+source-branch protection. Protect it from deletion and force-pushes without
+requiring pull requests or CI. Protect tags matching `v*` by
 restricting creation to maintainers and blocking updates and deletion. Protect
 the `github-release` environment with the desired reviewer approval. Release
 tooling uses GitHub's repository context, so moving the repository to an
@@ -204,10 +208,9 @@ software version or release.
 
 ## Template catalog and generation
 
-`cookiecutters.yml` is the canonical inventory. It records the personal source
-owner plus each local directory, GitHub repository, tested ref, enablement state,
-and upstream test interface. This keeps template ownership independent from the
-Cookie Factory repository owner.
+`cookiecutters.yml` is the canonical inventory. It records the organization source
+owner plus each local directory, GitHub repository, default branch ref, enablement state,
+and upstream test interface. The enabled templates and Cookie Factory are owned by `cookscodeinc`.
 
 Validate the catalog and its read-only local checkouts with:
 
@@ -220,6 +223,9 @@ Generate an enabled template with its defaults into `build/generated`:
 
 ```shell
 make generate TEMPLATE=python3
+
+# Generate from an alternate fetched branch
+make generate TEMPLATE=python3 REF=develop
 ```
 
 Use the generic wrapper for context overrides:
@@ -251,12 +257,9 @@ is present:
 Container and CI callers override paths without modifying the script:
 
 ```shell
-CI=1 \
-COOKIE_REPO=/templates/github-doc-cookiecutter \
-BRANCH= \
-PYTHON_ACTIVATE= \
-OUTPUT_DIR=/output \
-./github-docs-cookie.sh
+docker compose run --rm \
+  --env CI=1 --env OUTPUT_DIR=/workspace/build \
+  dev /workspace/cookie-factory.sh generate-docs
 ```
 
 The representative build generates Cookie Factory documentation using the
@@ -265,6 +268,8 @@ checked-in site from the mounted `github-docs-cookiecutter` checkout with:
 
 ```shell
 make docs-generate
+# Test an alternate fetched documentation ref.
+make docs-generate REF=develop
 ```
 
 The generated source is installed at `docs/jekyll`. Review the resulting diff
@@ -293,7 +298,7 @@ Maintained by Jared W. Cook for Cook's Code, Inc.
 ## Contributing and security
 
 Contributions are welcome. Read the [contribution guide](.github/CONTRIBUTING.md)
-and [Contributor License Agreement](.github/CLA.md) before opening a pull
+and [Contributor License Agreement](cla/v2/agreement.md) before opening a pull
 request. Report suspected vulnerabilities privately according to the
 [security policy](.github/SECURITY.md). Community participation is governed by
 the [Cook's Code, Inc. Code of Conduct](https://github.com/cookscodeinc/.github/blob/main/CODE_OF_CONDUCT.md).
@@ -303,3 +308,13 @@ the [Cook's Code, Inc. Code of Conduct](https://github.com/cookscodeinc/.github/
 Cookie Factory is free software licensed under the GNU General Public License,
 version 3 or later (`GPL-3.0-or-later`). See [LICENSE.md](LICENSE.md) for the
 complete license terms.
+
+## Testing alternate template refs
+
+The default catalog refs follow each repository's default branch. Fetch alternate refs on the host first. Cookie Factory exports committed snapshots into disposable storage, leaving sibling checkouts unchanged.
+
+```shell
+./cookie-factory.sh test-all --ref python3=develop --ref ansible-galaxy=develop
+```
+
+The GitHub Actions Container tests workflow also accepts optional per-template ref inputs when dispatched manually. Ordinary pull requests and releases use the catalog defaults.

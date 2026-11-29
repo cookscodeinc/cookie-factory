@@ -4,9 +4,14 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
+import re
 import subprocess
 import sys
+import tempfile
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -33,7 +38,7 @@ def template_root() -> Path:
     configured = os.environ.get("COOKIECUTTER_ROOT")
     if configured:
         return Path(configured).expanduser().resolve()
-    return (Path.home() / "Documents/git_repo").resolve()
+    return (Path.home() / "Documents/git_repo/cookscodeinc").resolve()
 
 
 def load_catalog(path: Path = DEFAULT_CATALOG) -> list[dict[str, Any]]:
@@ -78,6 +83,7 @@ def load_catalog(path: Path = DEFAULT_CATALOG) -> list[dict[str, Any]]:
             template["upstream_tests"], bool
         ):
             raise CatalogError(f"template {identifier} enable/test flags must be booleans")
+        template["repository_owner"] = document["repository_owner"]
         if not template["enabled"] and not template.get("disabled_reason"):
             raise CatalogError(f"disabled template {identifier} requires disabled_reason")
     return templates
@@ -116,6 +122,53 @@ def validate_paths(templates: list[dict[str, Any]], root: Path) -> None:
             raise CatalogError(f"{template['id']} is missing its upstream tests directory")
 
 
+def parse_refs(values: list[str], templates: list[dict[str, Any]]) -> dict[str, str]:
+    """Validate explicit per-template ref overrides."""
+    refs: dict[str, str] = {}
+    for value in values:
+        identifier, separator, ref = value.partition("=")
+        template = select_template(templates, identifier)
+        if not separator or not ref or identifier in refs or not template["enabled"]:
+            raise CatalogError(f"invalid or duplicate template ref override: {value!r}")
+        refs[identifier] = ref
+    return refs
+
+
+@contextmanager
+def template_snapshot(path: Path, ref: str) -> Iterator[Path]:
+    """Export a committed ref into disposable storage without modifying the checkout."""
+    if not ref or ref.startswith("-") or not re.fullmatch(r"[A-Za-z0-9_./-]+", ref):
+        raise CatalogError(f"invalid Git ref: {ref!r}")
+    git = ["git", "-c", f"safe.directory={path}", "-C", str(path)]
+    # Prefer the fetched remote branch over a potentially stale local branch.
+    candidates = [f"refs/remotes/origin/{ref}", ref]
+    commit = None
+    for candidate in candidates:
+        result = subprocess.run(
+            [*git, "rev-parse", "--verify", f"{candidate}^{{commit}}"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if result.returncode == 0:
+            commit = result.stdout.strip()
+            break
+    if commit is None:
+        raise CatalogError(f"ref {ref!r} is unavailable in {path}; fetch it on the host first")
+    with tempfile.TemporaryDirectory(prefix="cookie-factory-") as directory:
+        root = Path(directory)
+        snapshot = root / "template"
+        snapshot.mkdir()
+        env = {**os.environ, "GIT_INDEX_FILE": str(root / "index")}
+        subprocess.run([*git, "read-tree", commit], env=env, check=True)
+        subprocess.run(
+            [*git, "checkout-index", "--all", f"--prefix={snapshot}/"],
+            env=env,
+            check=True,
+        )
+        yield snapshot
+
+
 def parse_context(values: list[str]) -> dict[str, Any]:
     """Parse repeatable KEY=VALUE context overrides using YAML scalar types."""
     context: dict[str, Any] = {}
@@ -137,6 +190,34 @@ def list_templates(templates: list[dict[str, Any]]) -> None:
             print(f"  reason: {template['disabled_reason']}")
 
 
+def preserve_template_source(
+    project: Path, snapshot: Path, template: dict[str, Any], ref: str
+) -> None:
+    """Replace disposable snapshot paths in saved generator context."""
+    remote = f"https://github.com/{template['repository_owner']}/{template['repository']}.git"
+    for context_path in project.rglob("cookiecutter_input.json"):
+        if context_path.is_symlink() or not context_path.is_file():
+            continue
+        data = json.loads(context_path.read_text(encoding="utf-8"))
+        if not isinstance(data, dict) or data.get("_template") != str(snapshot):
+            continue
+        data["_template"] = remote
+        data["_checkout"] = ref
+        if data.get("_repo_dir") == str(snapshot):
+            del data["_repo_dir"]
+        context_path.write_text(json.dumps(data, indent=4) + "\n", encoding="utf-8")
+
+
+def recorded_ref(path: Path, ref: str) -> str:
+    """Record a portable commit ID when CI selects a detached HEAD."""
+    if ref != "HEAD":
+        return ref
+    return subprocess.check_output(
+        ["git", "-c", f"safe.directory={path}", "-C", str(path), "rev-parse", "HEAD"],
+        text=True,
+    ).strip()
+
+
 def generate_project(args: argparse.Namespace, templates: list[dict[str, Any]]) -> None:
     """Generate one project from a selected enabled local template."""
     template = select_template(templates, args.template)
@@ -150,17 +231,50 @@ def generate_project(args: argparse.Namespace, templates: list[dict[str, Any]]) 
     if args.ci:
         os.environ["CI"] = "1"
 
-    project_path = cookiecutter(
-        str(path),
-        no_input=True,
-        output_dir=str(output_dir),
-        extra_context=parse_context(args.context),
-        overwrite_if_exists=args.overwrite,
-    )
+    ref = selected_ref(template, args.ref)
+    with template_snapshot(path, ref) as snapshot:
+        project_path = cookiecutter(
+            str(snapshot),
+            no_input=True,
+            output_dir=str(output_dir),
+            extra_context=parse_context(args.context),
+            overwrite_if_exists=args.overwrite,
+        )
+        preserve_template_source(Path(project_path), snapshot, template, recorded_ref(path, ref))
     print(f"Generated {args.template}: {project_path}")
 
 
-def run_upstream_tests(templates: list[dict[str, Any]], root: Path) -> None:
+def selected_ref(template: dict[str, Any], override: str | None = None) -> str:
+    """Resolve a catalog ref or the exact checkout selected by CI."""
+    if override:
+        return override
+    if os.environ.get("TEMPLATE_USE_CHECKED_OUT_REFS") == "1":
+        return "HEAD"
+    return template["ref"]
+
+
+def generate_docs(templates: list[dict[str, Any]], ref: str | None) -> None:
+    """Run the configured documentation wrapper against an isolated Git snapshot."""
+    template = select_template(templates, "github-docs")
+    validate_paths([template], template_root())
+    path = resolve_template_path(template)
+    selected = selected_ref(template, ref)
+    with template_snapshot(path, selected) as snapshot:
+        subprocess.run(
+            ["bash", str(PROJECT_ROOT / "github-docs-cookie.sh")],
+            check=True,
+            env={**os.environ, "COOKIE_REPO": str(snapshot), "BRANCH": "", "PYTHON_ACTIVATE": ""},
+        )
+        project = Path(os.environ.get("OUTPUT_DIR") or "./build") / (
+            os.environ.get("PROJECT_SLUG") or "cookie-factory"
+        )
+        source_ref = recorded_ref(path, selected)
+        preserve_template_source(project, snapshot, template, source_ref)
+        if install_dir := os.environ.get("INSTALL_DIR"):
+            preserve_template_source(Path(install_dir), snapshot, template, source_ref)
+
+
+def run_upstream_tests(templates: list[dict[str, Any]], root: Path, refs: dict[str, str]) -> None:
     """Run each enabled template's own bake suite in the current container."""
     validate_paths(templates, root)
     tested = 0
@@ -173,21 +287,24 @@ def run_upstream_tests(templates: list[dict[str, Any]], root: Path) -> None:
 
         path = resolve_template_path(template, root)
         print(f"==> Upstream template tests: {template['id']}", flush=True)
-        subprocess.run(
-            [
-                sys.executable,
-                "-m",
-                "pytest",
-                "--quiet",
-                "-p",
-                "no:cacheprovider",
-                "--template",
-                str(path),
-                str(path / "tests"),
-            ],
-            check=True,
-            env={**os.environ, "CI": "1"},
-        )
+        ref = selected_ref(template, refs.get(template["id"]))
+        with template_snapshot(path, ref) as snapshot:
+            subprocess.run(
+                [
+                    sys.executable,
+                    "-m",
+                    "pytest",
+                    "--quiet",
+                    "-p",
+                    "no:cacheprovider",
+                    "--template",
+                    str(snapshot),
+                    str(snapshot / "tests"),
+                ],
+                cwd=snapshot,
+                check=True,
+                env={**os.environ, "CI": "1"},
+            )
         tested += 1
     print(f"Validated {tested} enabled Cookiecutter templates.")
 
@@ -210,10 +327,25 @@ def build_parser() -> argparse.ArgumentParser:
     generate_parser.add_argument("template")
     generate_parser.add_argument("--output-dir", default=str(PROJECT_ROOT / "build/generated"))
     generate_parser.add_argument("--set", dest="context", action="append", default=[])
+    generate_parser.add_argument(
+        "--ref", help="Override the catalog ref with a fetched local Git ref."
+    )
     generate_parser.add_argument("--overwrite", action="store_true")
     generate_parser.add_argument("--ci", action="store_true", help="Skip post-generation setup.")
 
-    subparsers.add_parser("test-all", help="Run every enabled upstream bake suite.")
+    docs_parser = subparsers.add_parser(
+        "generate-docs", help="Generate Cookie Factory documentation."
+    )
+    docs_parser.add_argument("--ref", help="Override the GitHub Docs catalog ref.")
+
+    test_parser = subparsers.add_parser("test-all", help="Run every enabled upstream bake suite.")
+    test_parser.add_argument(
+        "--ref",
+        action="append",
+        default=[],
+        metavar="ID=REF",
+        help="Override an individual template ref (repeatable).",
+    )
     return parser
 
 
@@ -234,8 +366,10 @@ def main() -> None:
             print(resolve_template_path(template))
         elif args.command == "generate":
             generate_project(args, templates)
+        elif args.command == "generate-docs":
+            generate_docs(templates, args.ref)
         elif args.command == "test-all":
-            run_upstream_tests(templates, template_root())
+            run_upstream_tests(templates, template_root(), parse_refs(args.ref, templates))
     except (CatalogError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"Cookie Factory error: {error}\n")
 

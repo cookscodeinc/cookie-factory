@@ -9,15 +9,15 @@ PROJECT=typescript-cookiecutter
 
 LICENSE="GPL-3.0-or-later"
 
-BRANCH=main
+BRANCH="${BRANCH:-main}"
 
 # Note: Github Docs Cookiecutter Project
-# cookiecutter git@github.com:jcook3701/github-docs-cookiecutter.git --checkout develop
+# cookiecutter git@github.com:cookscodeinc/github-docs-cookiecutter.git --checkout develop
 rm -rf "$PROJECT"
 # shellcheck disable=SC1091
 source "$HOME/Documents/git_repo/nutri-matic/.venv/bin/activate"
 # Note: Ansible Galaxy Cookiecutter Project
-cookiecutter git@github.com:jcook3701/cookiecutter-cookiecutter.git \
+cookiecutter git@github.com:cookscodeinc/cookiecutter-cookiecutter.git \
 	--checkout "$BRANCH" \
 	--no-input \
 	project_name="$PROJECT" \

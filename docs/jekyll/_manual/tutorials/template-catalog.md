@@ -10,9 +10,9 @@ parent: "Tutorials"
 ## Use the Cookiecutter catalog
 
 `cookiecutters.yml` is the canonical inventory for Cookie Factory. It declares
-the personal GitHub source owner, and each entry declares a stable ID, local
-directory, repository, tested ref, enablement state, and upstream test interface.
-The source owner remains independent when Cookie Factory moves to an organization.
+the organization GitHub source owner, and each entry declares a stable ID, local
+directory, repository, default branch ref, enablement state, and upstream test interface.
+The enabled templates are owned by `cookscodeinc`.
 
 Set `COOKIECUTTER_ROOT` in `.env` to the absolute parent containing those local
 checkouts. Containers mount the parent read-only at `/templates`; generated
@@ -29,6 +29,9 @@ Generate a project with catalog defaults:
 
 ```shell
 make generate TEMPLATE=python3
+
+# Generate from an alternate fetched branch
+make generate TEMPLATE=python3 REF=develop
 ```
 
 Generated projects are written beneath `build/generated`. Use the generic
@@ -55,5 +58,15 @@ reason instead of silently skipping validation. Repair that template and add an
 upstream test interface before changing its catalog entry to enabled.
 
 `make test` runs every enabled repository's own bake suite without network
-access. GitHub Actions checks out the same declared refs as sibling repositories
+access. GitHub Actions checks out the same default branches as sibling repositories
 and mounts them through the same `/templates` boundary used locally.
+
+## Testing alternate template refs
+
+The default catalog refs follow each repository's default branch. Fetch alternate refs on the host first. Cookie Factory exports committed snapshots into disposable storage, leaving sibling checkouts unchanged.
+
+```shell
+./cookie-factory.sh test-all --ref python3=develop --ref ansible-galaxy=develop
+```
+
+The GitHub Actions Container tests workflow also accepts optional per-template ref inputs when dispatched manually. Ordinary pull requests and releases use the catalog defaults.
