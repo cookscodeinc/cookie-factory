@@ -10,7 +10,7 @@ PROJECT_NAME="ClubPoker"
 SLUG_NAME="ClubPoker"
 TEMPLATE="cookiecutter-cookiecutter"
 LICENSE="GPL-3.0-or-later"
-BRANCH="main"
+BRANCH="${BRANCH:-main}"
 DESCRIPTION="Cookiecutter utilities for streamlining development and utilization of Cookiecutter templates."
 
 # Ensure the venv exists
@@ -28,7 +28,7 @@ if [[ -z "$SLUG_NAME" || "$SLUG_NAME" == "." || "$SLUG_NAME" == ".." || "$SLUG_N
 fi
 
 rm -rf -- "$SLUG_NAME"
-cookiecutter "git@github.com:jcook3701/${TEMPLATE}.git" \
+cookiecutter "git@github.com:cookscodeinc/${TEMPLATE}.git" \
 	--checkout "$BRANCH" \
 	--no-input \
 	project_name="$PROJECT_NAME" \

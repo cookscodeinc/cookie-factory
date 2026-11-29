@@ -96,7 +96,7 @@ check_duplicate_release() {
 }
 
 run_check() {
-	local branch commit_sha master_sha tag_sha version
+	local branch commit_sha main_sha tag_sha version
 	command -v git >/dev/null 2>&1 || die "git is required"
 	[[ -f "$VERSION_FILE" ]] || die "$VERSION_FILE is missing"
 
@@ -106,10 +106,10 @@ run_check() {
 	[[ "$RELEASE_TAG" == "v$version" ]] || die "$VERSION_FILE contains $version but the release tag is $RELEASE_TAG"
 
 	commit_sha="$(git rev-parse --verify "${RELEASE_COMMIT}^{commit}" 2>/dev/null)" || die "release commit $RELEASE_COMMIT does not exist"
-	master_sha="$(git rev-parse --verify "${MASTER_REF}^{commit}" 2>/dev/null)" || die "master reference $MASTER_REF does not exist"
-	git merge-base --is-ancestor "$commit_sha" "$master_sha" || die "$commit_sha is not reachable from $MASTER_REF"
+	main_sha="$(git rev-parse --verify "${MAIN_REF}^{commit}" 2>/dev/null)" || die "main reference $MAIN_REF does not exist"
+	git merge-base --is-ancestor "$commit_sha" "$main_sha" || die "$commit_sha is not reachable from $MAIN_REF"
 
-	if enabled "$REQUIRE_MASTER_BRANCH"; then
+	if enabled "$REQUIRE_MAIN_BRANCH"; then
 		branch="$(git symbolic-ref --quiet --short HEAD 2>/dev/null || true)"
 		[[ "$branch" == "$EXPECTED_BRANCH" ]] || die "current branch is ${branch:-detached}; expected $EXPECTED_BRANCH"
 	fi
@@ -190,10 +190,10 @@ VERSION_FILE="${VERSION_FILE:-VERSION}"
 version_default="$(tr -d '[:space:]' <"$VERSION_FILE" 2>/dev/null || true)"
 RELEASE_TAG="${RELEASE_TAG:-v$version_default}"
 RELEASE_COMMIT="${RELEASE_COMMIT:-HEAD}"
-MASTER_REF="${MASTER_REF:-master}"
-EXPECTED_BRANCH="${EXPECTED_BRANCH:-master}"
+MAIN_REF="${MAIN_REF:-${MASTER_REF:-main}}"
+EXPECTED_BRANCH="${EXPECTED_BRANCH:-main}"
 ALLOW_PRERELEASE="${ALLOW_PRERELEASE:-false}"
-REQUIRE_MASTER_BRANCH="${REQUIRE_MASTER_BRANCH:-false}"
+REQUIRE_MAIN_BRANCH="${REQUIRE_MAIN_BRANCH:-${REQUIRE_MASTER_BRANCH:-false}}"
 REQUIRE_TAG="${REQUIRE_TAG:-false}"
 CHECK_REMOTE_RELEASE="${CHECK_REMOTE_RELEASE:-auto}"
 CLIFF_CONFIG="${CLIFF_CONFIG:-cliff.toml}"

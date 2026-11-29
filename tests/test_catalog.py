@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import subprocess
 import sys
 from pathlib import Path
@@ -80,4 +81,52 @@ def test_ci_checkouts_match_enabled_catalog() -> None:
         checkout = auxiliary[directory]
         expected_repository = f"{owner_expression}/{template['repository']}"
         assert checkout["repository"] == expected_repository
-        assert checkout["ref"] == template["ref"]
+        key = template["id"].replace("-", "_")
+        assert checkout["ref"] == "${{ inputs." + key + "_ref || '" + template["ref"] + "' }}"
+        assert key + "_ref" in workflow["on"]["workflow_dispatch"]["inputs"]
+
+
+def test_snapshot_preserves_checkout_and_selects_explicit_ref(tmp_path: Path) -> None:
+    """Use committed default and alternate content without changing the source."""
+
+    spec = importlib.util.spec_from_file_location("factory", CATALOG_SCRIPT)
+    assert spec is not None and spec.loader is not None
+    factory = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(factory)
+    repo = tmp_path / "source"
+    repo.mkdir()
+
+    def git(*args: str) -> str:
+        return subprocess.check_output(["git", "-C", str(repo), *args], text=True).strip()
+
+    git("init", "-b", "main")
+    git("config", "user.name", "Cookie Factory Test")
+    git("config", "user.email", "test@example.invalid")
+    source = repo / "content.txt"
+    source.write_text("default\n")
+    git("add", "content.txt")
+    git("commit", "-m", "default")
+    git("switch", "-c", "develop")
+    source.write_text("alternate\n")
+    git("add", "content.txt")
+    git("commit", "-m", "alternate")
+    source.write_text("uncommitted\n")
+
+    with factory.template_snapshot(repo, "main") as snapshot:
+        assert (snapshot / "content.txt").read_text() == "default\n"
+    assert not snapshot.exists()
+    with factory.template_snapshot(repo, "develop") as snapshot:
+        assert (snapshot / "content.txt").read_text() == "alternate\n"
+    assert git("branch", "--show-current") == "develop"
+    assert source.read_text() == "uncommitted\n"
+    assert git("status", "--porcelain") == "M content.txt"
+
+
+def test_all_enabled_templates_use_organization_main() -> None:
+    """Keep the enabled catalog on the organization-standard branch."""
+    assert catalog_document()["repository_owner"] == "cookscodeinc"
+    assert all(
+        template["ref"] == "main" and template["directory"] == template["repository"]
+        for template in catalog_templates()
+        if template["enabled"]
+    )

@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes are applied to the current `master` branch and, when applicable,
+Security fixes are applied to the current `main` branch and, when applicable,
 the latest published release. Development and feature branches are not
 supported release lines.
 
