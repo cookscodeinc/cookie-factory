@@ -44,4 +44,4 @@ Docker Compose provides the canonical toolchain used by GitHub Actions.
 - License new project contributions under `GPL-3.0-or-later`. Identify and
   preserve the licenses of any permitted third-party material.
 
-Maintainers promote reviewed changes from `develop` to `master`.
+Maintainers promote reviewed changes from `develop` to `main`.

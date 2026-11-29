@@ -18,7 +18,7 @@ baseurl: "/cookie-factory"
 
 repository: "cookscodeinc/cookie-factory"
 repo_url: "https://github.com/cookscodeinc/cookie-factory"
-repo_blob: "https://github.com/cookscodeinc/cookie-factory/blob/master"
+repo_blob: "https://github.com/cookscodeinc/cookie-factory/blob/main"
 github_io_url: "https://cookscodeinc.github.io/cookie-factory"
 github_username: "jcook3701"
 linkedin_usercode: "jared-cook-b3585a114"
@@ -84,13 +84,13 @@ back_to_top: true
 back_to_top_text: "Back to top"
 footer_content: >-
   Copyright (c) 2026, Jared W. Cook. Distributed under the
-  <a href="https://github.com/cookscodeinc/cookie-factory/blob/master/LICENSE.md">GPL-3.0-or-later license</a>.
+  <a href="https://github.com/cookscodeinc/cookie-factory/blob/main/LICENSE.md">GPL-3.0-or-later license</a>.
 last_edit_timestamp: true
 last_edit_time_format: "%b %e %Y at %I:%M %p"
 gh_edit_link: true
 gh_edit_link_text: "Edit this page on GitHub"
 gh_edit_repository: "https://github.com/cookscodeinc/cookie-factory"
-gh_edit_branch: "master"
+gh_edit_branch: "main"
 gh_edit_source: "docs/jekyll"
 gh_edit_view_mode: "tree"
 callouts_level: quiet

@@ -13,7 +13,7 @@ Cookie Factory has three independent automation boundaries:
 1. Developers use the VS Code Dev Container and local pre-commit hooks.
 2. GitHub Actions runs Docker linting, offline tests, and the Jekyll build for
    branch pushes and pull requests.
-3. A semantic version tag on an approved `master` commit triggers validation,
+3. A semantic version tag on an approved `main` commit triggers validation,
    the same container verification, git-cliff notes, and a GitHub Release.
 
 Ordinary pushes never publish a release. The root `VERSION` describes Cookie
@@ -23,7 +23,7 @@ projects.
 ### Prepare and inspect the candidate
 
 Update `VERSION` to the approved `MAJOR.MINOR.PATCH` value in a reviewed change,
-merge it into `master`, and use a clean `master` checkout:
+merge it into `main`, and use a clean `main` checkout:
 
 ```shell
 make build
@@ -54,7 +54,7 @@ git push origin v0.1.0
 
 Monitor the **Publish GitHub Release** workflow. Before publishing, it validates
 strict semantic version syntax, confirms `VERSION`, verifies the tagged commit
-is reachable from `master`, rejects an existing Release, reruns the container
+is reachable from `main`, rejects an existing Release, reruns the container
 workflow, and regenerates nonempty notes. Publishing uses the built-in token
 and `gh release create --verify-tag`; it cannot silently create a tag.
 
@@ -65,14 +65,16 @@ only release downloads.
 ### Recover from a failure
 
 Read the failed job before changing anything. Do not move, force-push, delete,
-or overwrite a published tag. Put a required fix in a new reviewed `master`
+or overwrite a published tag. Put a required fix in a new reviewed `main`
 commit, choose a new semantic version, rerun the dry run, and create a new tag.
 This keeps every published version reproducible and auditable.
 
 ### Protect the release path
 
-Recommended GitHub rulesets require pull requests and the **Container tests /
-verify** check for `master`. A tag ruleset for `v*` should restrict creation to
+The default-branch ruleset protects `main` from deletion and force-pushes.
+Maintainers promote reviewed changes only after the **Container tests / verify**
+and CLA checks pass. Default-branch signature writes remain available to the
+CLA workflow. A tag ruleset for `v*` should restrict creation to
 maintainers and prevent tag updates or deletion. Configure the `github-release`
 environment with the desired reviewer approval. The workflow obtains the owner
 and repository from GitHub Actions context, so an organization transfer does

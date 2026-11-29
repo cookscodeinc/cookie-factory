@@ -35,13 +35,13 @@ def git(repo: Path, *args: str) -> None:
 
 @pytest.fixture
 def release_repository(tmp_path: Path) -> tuple[Path, dict[str, str]]:
-    """Create a clean master repository with fake offline release tools."""
+    """Create a clean main repository with fake offline release tools."""
     repo = tmp_path / "repository"
     fake_bin = tmp_path / "bin"
     repo.mkdir()
     fake_bin.mkdir()
 
-    git(repo, "init", "--initial-branch=master")
+    git(repo, "init", "--initial-branch=main")
     git(repo, "config", "user.name", "Release Test")
     git(repo, "config", "user.email", "release@example.com")
     shutil.copy(RELEASE_SCRIPT, repo / "release.sh")
@@ -92,12 +92,12 @@ exit 1
         {
             "ALLOW_PRERELEASE": "false",
             "CHECK_REMOTE_RELEASE": "false",
-            "MASTER_REF": "master",
+            "MAIN_REF": "main",
             "PATH": f"{fake_bin}:{env['PATH']}",
             "RELEASE_COMMIT": "HEAD",
             "RELEASE_NOTES_FILE": "release-notes.md",
             "RELEASE_TAG": "v0.1.0",
-            "REQUIRE_MASTER_BRANCH": "true",
+            "REQUIRE_MAIN_BRANCH": "true",
             "REQUIRE_TAG": "false",
         }
     )
@@ -105,7 +105,7 @@ exit 1
 
 
 def test_valid_release_candidate(release_repository: tuple[Path, dict[str, str]]) -> None:
-    """Accept a clean semantic version on master."""
+    """Accept a clean semantic version on main."""
     repo, env = release_repository
     result = run(str(repo / "release.sh"), "check", cwd=repo, env=env)
     assert result.returncode == 0, result.stderr
@@ -160,19 +160,19 @@ def test_duplicate_release_is_rejected(
     assert "already exists" in result.stderr
 
 
-def test_commit_outside_master_is_rejected(
+def test_commit_outside_main_is_rejected(
     release_repository: tuple[Path, dict[str, str]],
 ) -> None:
-    """Reject tags whose commits are not reachable from master."""
+    """Reject tags whose commits are not reachable from main."""
     repo, env = release_repository
     git(repo, "switch", "--create", "feature")
     (repo / "project.txt").write_text("feature\n", encoding="utf-8")
     git(repo, "add", "project.txt")
     git(repo, "commit", "-m", "feat: unmerged change")
-    env["REQUIRE_MASTER_BRANCH"] = "false"
+    env["REQUIRE_MAIN_BRANCH"] = "false"
     result = run(str(repo / "release.sh"), "check", cwd=repo, env=env)
     assert result.returncode != 0
-    assert "not reachable from master" in result.stderr
+    assert "not reachable from main" in result.stderr
 
 
 @pytest.mark.parametrize("mode", ["empty", "invalid"])
@@ -194,7 +194,7 @@ def test_real_git_cliff_dry_run_creates_no_tag(tmp_path: Path) -> None:
 
     repo = tmp_path / "real-cliff"
     repo.mkdir()
-    git(repo, "init", "--initial-branch=master")
+    git(repo, "init", "--initial-branch=main")
     git(repo, "config", "user.name", "Release Test")
     git(repo, "config", "user.email", "release@example.com")
     shutil.copy(RELEASE_SCRIPT, repo / "release.sh")
@@ -209,10 +209,10 @@ def test_real_git_cliff_dry_run_creates_no_tag(tmp_path: Path) -> None:
     env.update(
         {
             "CHECK_REMOTE_RELEASE": "false",
-            "MASTER_REF": "master",
+            "MAIN_REF": "main",
             "RELEASE_NOTES_FILE": "build/release-notes.md",
             "RELEASE_TAG": "v0.1.0",
-            "REQUIRE_MASTER_BRANCH": "true",
+            "REQUIRE_MAIN_BRANCH": "true",
         }
     )
     tags_before = run("git", "tag", cwd=repo, env=env).stdout

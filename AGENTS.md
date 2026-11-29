@@ -70,11 +70,11 @@ credentials. It is safe to rerun a failed service after making an in-scope fix.
   version defaults while preparing a Cookie Factory release.
 - Generate notes with the pinned containerized git-cliff and keep release tags
   in strict `vMAJOR.MINOR.PATCH` form. Prereleases require an explicit opt-in.
-- Run release checks from a clean `master` checkout after required verification.
+- Run release checks from a clean `main` checkout after required verification.
 - Never create, move, delete, or push a release tag on the user's behalf unless
   that exact operation is explicitly authorized.
 - Never publish through local tooling. The tag-triggered GitHub workflow must
-  validate master reachability, rerun container verification, and use the
+  validate main reachability, rerun container verification, and use the
   existing tag.
 - Treat published tags and GitHub Releases as immutable. Correct a failed
   candidate with a new commit and semantic version.
