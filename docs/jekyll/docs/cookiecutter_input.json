@@ -2,7 +2,7 @@
   "__year_range": "2026",
   "_checkout": "main",
   "_copy_without_render": ["_includes/*"],
-  "_default_branch": "master",
+  "_default_branch": "main",
   "_extensions": [
     "jinja2.ext.do",
     "jinja2.ext.loopcontrols",

@@ -1,6 +1,6 @@
 # Cookie Factory
 
-[![License](https://img.shields.io/github/license/cookscodeinc/cookie-factory)](https://github.com/cookscodeinc/cookie-factory/blob/master/LICENSE.md)
+[![License](https://img.shields.io/github/license/cookscodeinc/cookie-factory)](https://github.com/cookscodeinc/cookie-factory/blob/main/LICENSE.md)
 [![Container tests](https://github.com/cookscodeinc/cookie-factory/actions/workflows/container-tests.yml/badge.svg)](https://github.com/cookscodeinc/cookie-factory/actions/workflows/container-tests.yml)
 [![Deploy website](https://github.com/cookscodeinc/cookie-factory/actions/workflows/pages.yml/badge.svg)](https://github.com/cookscodeinc/cookie-factory/actions/workflows/pages.yml)
 
@@ -40,9 +40,9 @@ The complete Cookie Factory documentation is available on the
 ## Contributing
 
 Read the repository's
-[contribution guide](https://github.com/cookscodeinc/cookie-factory/blob/master/.github/CONTRIBUTING.md)
+[contribution guide](https://github.com/cookscodeinc/cookie-factory/blob/main/.github/CONTRIBUTING.md)
 and
-[Contributor License Agreement](https://github.com/cookscodeinc/cookie-factory/blob/master/cla/v2/agreement.md)
+[Contributor License Agreement](https://github.com/cookscodeinc/cookie-factory/blob/main/cla/v2/agreement.md)
 before opening a pull request.
 
 ## License
@@ -50,7 +50,7 @@ before opening a pull request.
 Copyright (c) 2026, Jared W. Cook
 
 This project is licensed under the **GPL-3.0-or-later License**. See the
-[LICENSE](https://github.com/cookscodeinc/cookie-factory/blob/master/LICENSE.md)
+[LICENSE](https://github.com/cookscodeinc/cookie-factory/blob/main/LICENSE.md)
 file for the full license text.
 
 SPDX-License-Identifier: GPL-3.0-or-later

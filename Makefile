@@ -54,7 +54,7 @@ release-check: config ## Validate the local release candidate without publishing
 		--env CHECK_REMOTE_RELEASE=auto \
 		--env RELEASE_COMMIT="$(RELEASE_COMMIT)" \
 		--env RELEASE_TAG="$(RELEASE_TAG)" \
-		--env REQUIRE_MASTER_BRANCH=true \
+		--env REQUIRE_MAIN_BRANCH=true \
 		dev /workspace/scripts/release.sh check
 
 release-notes: config ## Generate scoped git-cliff notes for the candidate.
@@ -64,7 +64,7 @@ release-notes: config ## Generate scoped git-cliff notes for the candidate.
 		--env RELEASE_COMMIT="$(RELEASE_COMMIT)" \
 		--env RELEASE_NOTES_FILE="$(RELEASE_NOTES_FILE)" \
 		--env RELEASE_TAG="$(RELEASE_TAG)" \
-		--env REQUIRE_MASTER_BRANCH=true \
+		--env REQUIRE_MAIN_BRANCH=true \
 		dev /workspace/scripts/release.sh notes
 
 release-dry-run: config ## Preview release validation and notes without publishing.
@@ -74,7 +74,7 @@ release-dry-run: config ## Preview release validation and notes without publishi
 		--env RELEASE_COMMIT="$(RELEASE_COMMIT)" \
 		--env RELEASE_NOTES_FILE="$(RELEASE_NOTES_FILE)" \
 		--env RELEASE_TAG="$(RELEASE_TAG)" \
-		--env REQUIRE_MASTER_BRANCH=true \
+		--env REQUIRE_MAIN_BRANCH=true \
 		dev /workspace/scripts/release.sh dry-run
 
 release: release-dry-run ## Validate and print the manual tag-push instructions.

@@ -89,8 +89,8 @@ esac
         "CALLS": str(calls),
         "CREATED": str(tmp_path / "created"),
         "GITHUB_REPOSITORY": "example/example",
-        "SIGNATURE_BRANCH": "master",
-        "AGREEMENT_BRANCH": "master",
+        "SIGNATURE_BRANCH": "main",
+        "AGREEMENT_BRANCH": "main",
         "SIGNATURE_PATH": "cla/v2/signatures.json",
     }
     result = subprocess.run(

@@ -7,6 +7,7 @@ on:
     branches:
       - develop
       - "feat-*"
+      - main
       - master
   workflow_dispatch:
     inputs:

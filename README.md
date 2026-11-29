@@ -119,7 +119,7 @@ VS Code Dev Container
         +-- Jekyll Build
         |
         v
- Merge into master
+ Merge into main
         |
         v
  Create Version Tag
@@ -136,7 +136,7 @@ VS Code Dev Container
 
 Ordinary branch pushes and pull requests can run container verification, but
 they cannot publish a release. Only a manually created semantic version tag on
-a commit reachable from `master` starts the release workflow.
+a commit reachable from `main` starts the release workflow.
 
 ## Preparing a release
 
@@ -148,7 +148,7 @@ release must not change generated-project versions.
 1. Choose the next version: increment MAJOR for incompatible changes, MINOR for
    backward-compatible features, or PATCH for backward-compatible fixes.
 2. Update `VERSION` in the release-preparation change, complete review, and
-   merge it into `master`. The clean `master` checkout must contain the exact
+   merge it into `main`. The clean `main` checkout must contain the exact
    version that will be tagged.
 3. Build the pinned toolchain and validate the candidate:
 
@@ -173,7 +173,7 @@ release must not change generated-project versions.
    ```
 
 6. Monitor **Publish GitHub Release** in GitHub Actions. It validates the tag,
-   confirms the commit is reachable from `master`, rejects duplicate releases,
+   confirms the commit is reachable from `main`, rejects duplicate releases,
    reruns the container workflow, regenerates the notes, and publishes with
    `gh release create --verify-tag` only after all checks pass.
 7. Confirm the entry and notes on the repository's **Releases** page.
@@ -186,11 +186,13 @@ variable `RELEASE_ALLOW_PRERELEASE=true` and use
 
 Treat published tags and releases as immutable. If a workflow fails, diagnose
 the failed validation without moving or force-pushing the tag. Put any required
-fix in a new reviewed `master` commit, choose a new semantic version, and create
+fix in a new reviewed `main` commit, choose a new semantic version, and create
 a new tag. Never overwrite or reuse a published version.
 
-Recommended GitHub rulesets protect `master` with pull requests and the
-required **Container tests / verify** check. Protect tags matching `v*` by
+The default-branch ruleset protects `main` against deletion and force-pushes.
+Maintainers use reviewed pull requests and passing **Container tests / verify**
+and CLA checks before promotion; the CLA workflow needs signature-only writes
+to the default branch. Protect tags matching `v*` by
 restricting creation to maintainers and blocking updates and deletion. Protect
 the `github-release` environment with the desired reviewer approval. Release
 tooling uses GitHub's repository context, so moving the repository to an
