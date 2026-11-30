@@ -119,6 +119,8 @@ kramdown:
 include:
   - .well-known
 exclude:
+  - compose.yml
+  - docker
   - node_modules
   - .DS_Store
   - Makefile
