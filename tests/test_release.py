@@ -266,7 +266,7 @@ def test_ci_keeps_auxiliary_checkout_outside_source_tree() -> None:
     }
     dictionary_inputs = steps["Check out shared spelling dictionary"]["with"]
     assert dictionary_inputs["repository"] == "cookscodeinc/cspell-dictionary"
-    assert dictionary_inputs["ref"] == "4ed287640501149d3c51006075742e5f3d13778f"
+    assert dictionary_inputs["ref"] == "8b7b3a5b77e8bb524b236db62056b69adf8f5a15"
     verification = steps["Verify offline dictionary snapshot"]["run"]
     assert "cmp ../dictionary/cspell.json vendor/cspell-dictionary/cspell.json" in verification
     assert (
