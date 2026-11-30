@@ -102,8 +102,8 @@ jobs:
         with:
           # New agreement versions require separate signature records.
           path-to-signatures: "cla/v2/signatures.json"
-          path-to-document: >-
-            https://github.com/${{ github.repository }}/blob/${{ github.event.repository.default_branch }}/cla/v2/agreement.md
+          path-to-document: "https://github.com/${{ github.repository }}/blob/\
+            ${{ github.event.repository.default_branch }}/cla/v2/agreement.md"
           # This branch must allow signature commits from GITHUB_TOKEN.
           branch: "cla-signatures"
           # Exact account names only; do not exempt arbitrary usernames containing "bot".
