@@ -11,6 +11,7 @@ antsichaut
 anydesk
 Archlinux
 archlinux
+argjson
 argocd
 armhf
 armv6l
