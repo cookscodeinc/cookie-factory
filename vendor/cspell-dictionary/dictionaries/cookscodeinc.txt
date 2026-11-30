@@ -1,4 +1,5 @@
 addc
+addopts
 aftermerge
 alshedivat
 ansible
@@ -28,6 +29,7 @@ autodocs
 autofs
 automount
 autorid
+autovars
 backrefs
 basearc
 bigdecimal
@@ -36,6 +38,7 @@ bindkeys
 bindmethod
 bindsym
 binutils
+bnnhlonpnkdahlgdihflafccalglcgej
 botdetection
 bringup
 browsable
@@ -43,6 +46,8 @@ browseable
 buildkite
 buildx
 bumpversion
+buyin
+buyinfilter
 buymeacoffee
 cacerts
 cachedir
@@ -52,6 +57,7 @@ calico
 carlosperate
 ccla
 ccname
+cctemplate
 cgroup
 cgroupfs
 cgroupns
@@ -72,6 +78,8 @@ clockskew
 cloudcannon
 cloudflared
 clubpoker
+clubwpt
+cmcha
 cni
 codeset
 codespell
@@ -151,13 +159,17 @@ formspree
 forwardable
 fprintd
 freellmapi
+freerole
 frigate
+gamefilter
+gcal
 geerlingguy
 gensec
 ghcr
 gids
 gitcliff
 githubusercontent
+googleusercontent
 gpg
 gpgcheck
 gpgkey
@@ -176,6 +188,7 @@ helmfile
 helmv3
 hidpi
 high_siera
+holdem
 homelab
 hostnames
 hostvars
@@ -191,6 +204,10 @@ inetd
 inetorgperson
 ingress
 ingressclass
+ioncol
+iongrid
+ionicon
+ionrows
 ipam
 iprop
 jcook
@@ -262,13 +279,16 @@ logtail
 longmemory
 loopcontrols
 lutris
+luxon
 makefiles
 makestep
+maxfail
 mcp
 mechs
 memstatistics
 mesion
 minssf
+minversion
 mirth
 mixxx
 mkchromecast
@@ -279,6 +299,7 @@ mongodb
 mountd
 multirotors
 multiuser
+mypy
 nagbar
 namedobject
 nameisok
@@ -316,6 +337,8 @@ oauth
 oauth2
 oddjobd
 ollama
+omaha
+omahahl
 openhab
 openldap
 opensearch
@@ -364,6 +387,7 @@ pwlwshb
 pwquality
 pxeboot
 pxelinux
+pydantic
 pyproject
 pytest
 pyupgrade
@@ -439,6 +463,7 @@ tailnet
 tailscaled
 tdbsam
 testparm
+testpaths
 tftpd
 tigera
 timesketch
@@ -450,6 +475,7 @@ tomllint
 trixie
 tsig
 tsmerge
+typer
 uids
 ulog
 unifi
@@ -488,6 +514,7 @@ webmin
 webui
 winbind
 wiredtiger
+WPTSETTINGS
 xauthority
 xbacklight
 xkblayout
