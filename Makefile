@@ -6,7 +6,7 @@ RELEASE_NOTES_FILE ?= build/release-notes.md
 RELEASE_TAG ?= v$(shell tr -d '[:space:]' < VERSION)
 ALLOW_PRERELEASE ?= false
 
-.PHONY: build config dev docs-generate down format generate help lint pre-commit release release-check release-dry-run release-notes site-test templates-list templates-validate test verify
+.PHONY: build config dev docs-generate down format generate help install lint pre-commit release release-check release-dry-run release-notes site-test templates-list templates-validate test verify
 
 config: ## Validate the resolved Compose model.
 	docker compose config --quiet
@@ -80,8 +80,20 @@ release-dry-run: config ## Preview release validation and notes without publishi
 release: release-dry-run ## Validate and print the manual tag-push instructions.
 	@printf '%s\n' 'Release publishing is performed only by the verified GitHub tag workflow.'
 
-test: config ## Run upstream tests and representative generation checks offline.
+ifeq ($(CI),1)
+# Standard workflow of the local Git server: make CI=1 install (root), then make CI=1 test (unprivileged), natively in the
+# shared CI image; see scripts/ci-native.sh.
+install:
+	scripts/ci-native.sh install
+
+test:
+	scripts/ci-native.sh test
+else
+install: build ## Build the pinned development and test toolchain (CI=1: native install, see scripts/ci-native.sh).
+
+test: config ## Run upstream tests and generation checks offline (CI=1: every stage natively).
 	docker compose run --rm test
+endif
 
 site-test: config ## Run generation checks plus a networked Jekyll build.
 	docker compose run --rm site-test
