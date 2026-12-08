@@ -301,13 +301,27 @@ python scripts/cookie_factory.py --catalog CATALOG.json generate TEMPLATE \
   are read as YAML scalars.
 - Without `--overwrite`, generation never replaces an existing project.
 
+Check a generated project by running its own Make targets in order, each with
+`CI=1` (default `install`, `lint-check` and `test`; `--target` may be repeated
+to choose others, and `--timeout` sets the seconds allowed for each):
+
+```shell
+./cookie-factory.sh check build/generated/PROJECT --json
+```
+
+The output has `path`, `passed` and `checks`, one per target, with `target`,
+`status` (`passed`, `failed`, `missing` or `timed-out`), `exit_code` and the
+last lines of `output`. `passed` is true only when every target passed. `check`
+refuses to run inside the template root. `install` may download the project's
+dependencies.
+
 Exit codes:
 
-| Code | Meaning                                                                                                                                                        |
-| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 0    | Done. `generate` prints `Generated TEMPLATE: PATH`                                                                                                             |
-| 1    | Refused or failed: unknown or disabled template, invalid catalog or ref, or a generation error. A refusal prints `Cookie Factory error: ...` on standard error |
-| 2    | Usage error (missing or unknown arguments)                                                                                                                     |
+| Code | Meaning                                                                                                                                                                                     |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | Done. `generate` prints `Generated TEMPLATE: PATH`                                                                                                                                          |
+| 1    | Refused or failed: unknown or disabled template, invalid catalog or ref, a generation error, or a `check` that did not pass. A refusal prints `Cookie Factory error: ...` on standard error |
+| 2    | Usage error (missing or unknown arguments)                                                                                                                                                  |
 
 ## GitHub Docs generation
 

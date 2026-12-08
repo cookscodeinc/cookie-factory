@@ -140,3 +140,43 @@ def test_describe_json_lists_the_questions(tmp_path: Path, monkeypatch) -> None:
     assert questions["docs"]["type"] == "boolean"
     assert questions["company"]["default"] is None
     assert run("--catalog", str(catalog), "describe", "missing").returncode == REFUSED
+
+
+def test_check_reports_each_target(tmp_path: Path, monkeypatch) -> None:
+    """`check --json` runs the project's own targets and reports each one."""
+    monkeypatch.setenv("COOKIECUTTER_ROOT", str(tmp_path / "templates"))
+    (tmp_path / "templates").mkdir()
+    project = tmp_path / "generated" / "demo"
+    project.mkdir(parents=True)
+    (project / "Makefile").write_text(
+        "install:\n\t@echo installed\nlint-check:\n\t@echo lint failed; exit 3\n",
+        encoding="utf-8",
+    )
+    result = run("check", str(project), "--json")
+    assert result.returncode == REFUSED
+    report = json.loads(result.stdout)
+    assert report["passed"] is False
+    statuses = {check["target"]: check["status"] for check in report["checks"]}
+    assert statuses == {"install": "passed", "lint-check": "failed", "test": "missing"}
+    assert report["checks"][0]["output"] == ["installed"]
+    passed = run("check", str(project), "--target", "install", "--json")
+    assert passed.returncode == 0
+    assert json.loads(passed.stdout)["passed"] is True
+
+
+def test_check_refuses_unsafe_requests(tmp_path: Path, monkeypatch) -> None:
+    """Never run in a template checkout; only plain target names."""
+    root = tmp_path / "templates"
+    checkout = root / "demo-cookiecutter"
+    checkout.mkdir(parents=True)
+    (checkout / "Makefile").write_text("test:\n\t@true\n", encoding="utf-8")
+    monkeypatch.setenv("COOKIECUTTER_ROOT", str(root))
+    refused = run("check", str(checkout))
+    assert refused.returncode == REFUSED
+    assert "template checkouts" in refused.stderr
+    project = tmp_path / "project"
+    project.mkdir()
+    (project / "Makefile").write_text("test:\n\t@true\n", encoding="utf-8")
+    for target in ("CI=0", "-f/etc/passwd", "../test"):
+        assert run("check", str(project), f"--target={target}").returncode == REFUSED
+    assert run("check", str(tmp_path / "missing")).returncode == REFUSED
