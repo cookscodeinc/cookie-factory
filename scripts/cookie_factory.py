@@ -209,6 +209,87 @@ def catalog_json(templates: list[dict[str, Any]]) -> dict[str, Any]:
     }
 
 
+JINJA_MARKERS = ("{{", "{%", "{#")
+
+
+def question_type(value: Any) -> str:
+    """Name the kind of answer a cookiecutter.json value expects."""
+    if isinstance(value, bool):
+        return "boolean"
+    if isinstance(value, list):
+        return "choice"
+    if isinstance(value, dict):
+        return "object"
+    if isinstance(value, (int, float)):
+        return "number"
+    return "string"
+
+
+def describe_questions(context: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return the questions a template asks, in cookiecutter.json order.
+
+    Keys starting with an underscore are private template settings and are not
+    questions. A list offers choices and defaults to its first entry. A default
+    holding Jinja is computed from other answers when left unset.
+    """
+    prompts = context.get("__prompts__")
+    prompts = prompts if isinstance(prompts, dict) else {}
+    questions = []
+    for name, value in context.items():
+        if name.startswith("_"):
+            continue
+        kind = question_type(value)
+        question: dict[str, Any] = {"name": name, "type": kind}
+        if kind == "choice":
+            question["choices"] = value
+            question["default"] = value[0] if value else None
+        else:
+            question["default"] = value
+        question["computed"] = isinstance(value, str) and any(
+            marker in value for marker in JINJA_MARKERS
+        )
+        prompt = prompts.get(name)
+        if isinstance(prompt, str):
+            question["prompt"] = prompt
+        questions.append(question)
+    return questions
+
+
+def describe_template(template: dict[str, Any], ref: str | None) -> dict[str, Any]:
+    """Describe one enabled template's questions at a committed ref, read-only."""
+    if not template["enabled"]:
+        raise CatalogError(f"template {template['id']} is disabled: {template['disabled_reason']}")
+    path = resolve_template_path(template)
+    validate_paths([template], template_root())
+    selected = selected_ref(template, ref)
+    with template_snapshot(path, selected) as snapshot:
+        try:
+            context = json.loads((snapshot / "cookiecutter.json").read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as error:
+            raise CatalogError(f"{template['id']} has an unreadable cookiecutter.json") from error
+    if not isinstance(context, dict):
+        raise CatalogError(f"{template['id']} cookiecutter.json must be an object")
+    return {
+        "id": template["id"],
+        "name": template["name"],
+        "ref": selected,
+        "commit": commit_of(path, selected),
+        "questions": describe_questions(context),
+    }
+
+
+def commit_of(path: Path, ref: str) -> str:
+    """Return the commit ID template_snapshot used for REF."""
+    git = ["git", "-c", f"safe.directory={path}", "-C", str(path), "rev-parse", "--verify"]
+    for candidate in (f"refs/remotes/origin/{ref}", ref):
+        result = subprocess.run(
+            [*git, f"{candidate}^{{commit}}"], capture_output=True, text=True, check=False
+        )
+        if result.returncode == 0:
+            return result.stdout.strip()
+    raise CatalogError(f"ref {ref!r} is unavailable in {path}; fetch it on the host first")
+
+
 def preserve_template_source(
     project: Path, snapshot: Path, template: dict[str, Any], ref: str
 ) -> None:
@@ -345,6 +426,15 @@ def build_parser() -> argparse.ArgumentParser:
     path_parser = subparsers.add_parser("path", help="Print one local template path.")
     path_parser.add_argument("template")
 
+    describe_parser = subparsers.add_parser(
+        "describe", help="Print one template's questions and defaults."
+    )
+    describe_parser.add_argument("template")
+    describe_parser.add_argument("--ref", help="Describe a fetched local Git ref instead.")
+    describe_parser.add_argument(
+        "--json", action="store_true", help="Print JSON (a supported interface)."
+    )
+
     generate_parser = subparsers.add_parser("generate", help="Generate from one template.")
     generate_parser.add_argument("template")
     generate_parser.add_argument("--output-dir", default=str(PROJECT_ROOT / "build/generated"))
@@ -371,16 +461,31 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def show(args: argparse.Namespace, templates: list[dict[str, Any]]) -> None:
+    """Print the catalog (list) or one template's questions (describe)."""
+    if args.command == "list":
+        if args.json:
+            print(json.dumps(catalog_json(templates), indent=2))
+        else:
+            list_templates(templates)
+        return
+    description = describe_template(select_template(templates, args.template), args.ref)
+    if args.json:
+        print(json.dumps(description, indent=2))
+        return
+    print(f"{description['id']} at {description['ref']} ({description['commit']})")
+    for question in description["questions"]:
+        print(f"  {question['name']}: {json.dumps(question['default'])}")
+
+
 def main() -> None:
     """Run the selected catalog operation with concise errors."""
     parser = build_parser()
     args = parser.parse_args()
     try:
         templates = load_catalog(args.catalog)
-        if args.command == "list" and args.json:
-            print(json.dumps(catalog_json(templates), indent=2))
-        elif args.command == "list":
-            list_templates(templates)
+        if args.command in {"list", "describe"}:
+            show(args, templates)
         elif args.command == "validate":
             if args.require_paths:
                 validate_paths(templates, template_root())

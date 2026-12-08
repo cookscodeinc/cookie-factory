@@ -55,3 +55,88 @@ def test_documented_exit_codes(tmp_path: Path) -> None:
     assert unknown.returncode == REFUSED
     assert run("generate").returncode == USAGE_ERROR
     assert not any(tmp_path.iterdir())
+
+
+def fixture_template(tmp_path: Path) -> tuple[Path, Path, str]:
+    """Create a one-template catalog and a committed synthetic template checkout."""
+    root = tmp_path / "templates"
+    checkout = root / "demo-cookiecutter"
+    checkout.mkdir(parents=True)
+    (checkout / "cookiecutter.json").write_text(
+        json.dumps(
+            {
+                "project_name": "demo",
+                "project_slug": "{{ cookiecutter.project_name|lower }}",
+                "license": ["MIT", "GPL-3.0-or-later"],
+                "docs": True,
+                "company": None,
+                "_extensions": ["jinja2_time.TimeExtension"],
+                "__private": "hidden",
+                "__prompts__": {"project_name": "Project name"},
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    def git(*args: str) -> str:
+        return subprocess.check_output(["git", "-C", str(checkout), *args], text=True).strip()
+
+    git("init", "-q")
+    git("add", "cookiecutter.json")
+    # Synthetic fixture commit only; never commit to a real project.
+    git(
+        "-c",
+        "user.name=Synthetic Test",
+        "-c",
+        "user.email=test@example.invalid",
+        "commit",
+        "-qm",
+        "t",
+    )
+    catalog = tmp_path / "catalog.json"
+    catalog.write_text(
+        json.dumps(
+            {
+                "schema_version": 1,
+                "repository_owner": "cookscodeinc",
+                "templates": [
+                    {
+                        "id": "demo",
+                        "name": "Demo",
+                        "directory": "demo-cookiecutter",
+                        "repository": "demo-cookiecutter",
+                        "ref": "HEAD",
+                        "enabled": True,
+                        "upstream_tests": False,
+                    }
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    return root, catalog, git("rev-parse", "HEAD")
+
+
+def test_describe_json_lists_the_questions(tmp_path: Path, monkeypatch) -> None:
+    """`describe --json` reports public questions, choices and computed defaults."""
+    root, catalog, commit = fixture_template(tmp_path)
+    monkeypatch.setenv("COOKIECUTTER_ROOT", str(root))
+    result = run("--catalog", str(catalog), "describe", "demo", "--json")
+    assert result.returncode == 0, result.stderr
+    description = json.loads(result.stdout)
+    assert description["id"] == "demo"
+    assert description["commit"] == commit
+    questions = {question["name"]: question for question in description["questions"]}
+    assert list(questions) == ["project_name", "project_slug", "license", "docs", "company"]
+    assert questions["project_name"]["prompt"] == "Project name"
+    assert questions["project_slug"]["computed"] is True
+    assert questions["license"] == {
+        "name": "license",
+        "type": "choice",
+        "choices": ["MIT", "GPL-3.0-or-later"],
+        "default": "MIT",
+        "computed": False,
+    }
+    assert questions["docs"]["type"] == "boolean"
+    assert questions["company"]["default"] is None
+    assert run("--catalog", str(catalog), "describe", "missing").returncode == REFUSED

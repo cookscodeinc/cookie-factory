@@ -271,6 +271,20 @@ be passed back with `--catalog`:
 ./cookie-factory.sh list --json
 ```
 
+Describe the questions an enabled template asks, read from its
+`cookiecutter.json` at the catalog ref (or `--ref`) without changing the
+checkout:
+
+```shell
+./cookie-factory.sh describe python3 --json
+```
+
+The output has `id`, `name`, `ref`, `commit` and `questions`. Each question has
+`name`, `type` (`string`, `boolean`, `number`, `choice` or `object`),
+`default`, `computed` (the default is a Jinja expression worked out from other
+answers when left unset), and, where the template has them, `choices` and
+`prompt`. Keys starting with `_` are template settings, not questions.
+
 Generate one project non-interactively, as the plugin's local worker does:
 
 ```shell
