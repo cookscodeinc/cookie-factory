@@ -290,6 +290,64 @@ def commit_of(path: Path, ref: str) -> str:
     raise CatalogError(f"ref {ref!r} is unavailable in {path}; fetch it on the host first")
 
 
+CHECK_TARGETS = ("install", "lint-check", "test")
+CHECK_OUTPUT_LINES = 40
+TARGET_NAME = re.compile(r"[a-z][a-z0-9_-]{0,47}")
+
+
+def check_project(path: Path, targets: list[str], timeout: int) -> dict[str, Any]:
+    """Run a generated project's own Make targets in order and report each one.
+
+    Runs `make CI=1 TARGET` in the project, never in a template checkout. A target
+    the Makefile does not define is reported as missing; the check passes only
+    when every requested target passes.
+    """
+    project = path.expanduser().resolve()
+    if not (project / "Makefile").is_file():
+        raise CatalogError(f"no Makefile in {project}")
+    root = template_root()
+    if project == root or project.is_relative_to(root):
+        raise CatalogError("check runs generated projects, not template checkouts")
+    for target in targets:
+        if not TARGET_NAME.fullmatch(target):
+            raise CatalogError(f"invalid make target: {target!r}")
+    results = []
+    for target in targets:
+        try:
+            done = subprocess.run(
+                ["make", "--no-print-directory", "-C", str(project), "CI=1", target],
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+                stdin=subprocess.DEVNULL,
+                env={**os.environ, "CI": "1"},
+                check=False,
+            )
+        except subprocess.TimeoutExpired as expired:
+            output = expired.stdout or ""
+            output = output.decode(errors="replace") if isinstance(output, bytes) else output
+            results.append(
+                {
+                    "target": target,
+                    "status": "timed-out",
+                    "exit_code": None,
+                    "output": output.splitlines()[-CHECK_OUTPUT_LINES:],
+                }
+            )
+            continue
+        missing = f"No rule to make target '{target}'" in done.stderr
+        status = "passed" if done.returncode == 0 else "missing" if missing else "failed"
+        lines = (done.stdout + done.stderr).splitlines()[-CHECK_OUTPUT_LINES:]
+        results.append(
+            {"target": target, "status": status, "exit_code": done.returncode, "output": lines}
+        )
+    return {
+        "path": str(project),
+        "passed": all(result["status"] == "passed" for result in results),
+        "checks": results,
+    }
+
+
 def preserve_template_source(
     project: Path, snapshot: Path, template: dict[str, Any], ref: str
 ) -> None:
@@ -445,6 +503,24 @@ def build_parser() -> argparse.ArgumentParser:
     generate_parser.add_argument("--overwrite", action="store_true")
     generate_parser.add_argument("--ci", action="store_true", help="Skip post-generation setup.")
 
+    check_parser = subparsers.add_parser(
+        "check", help="Run a generated project's own checks and report each one."
+    )
+    check_parser.add_argument("path", type=Path)
+    check_parser.add_argument(
+        "--target",
+        dest="targets",
+        action="append",
+        metavar="TARGET",
+        help=f"Make target to run (repeatable; default: {' '.join(CHECK_TARGETS)}).",
+    )
+    check_parser.add_argument(
+        "--timeout", type=int, default=900, help="Seconds allowed for each target."
+    )
+    check_parser.add_argument(
+        "--json", action="store_true", help="Print JSON (a supported interface)."
+    )
+
     docs_parser = subparsers.add_parser(
         "generate-docs", help="Generate Cookie Factory documentation."
     )
@@ -478,6 +554,16 @@ def show(args: argparse.Namespace, templates: list[dict[str, Any]]) -> None:
         print(f"  {question['name']}: {json.dumps(question['default'])}")
 
 
+def print_check(report: dict[str, Any], *, as_json: bool) -> None:
+    """Print a check report as JSON or one line per target."""
+    if as_json:
+        print(json.dumps(report, indent=2))
+        return
+    for result in report["checks"]:
+        print(f"{result['status']:<10} make {result['target']}")
+    print("All checks passed." if report["passed"] else "Some checks did not pass.")
+
+
 def main() -> None:
     """Run the selected catalog operation with concise errors."""
     parser = build_parser()
@@ -493,6 +579,11 @@ def main() -> None:
         elif args.command == "path":
             template = select_template(templates, args.template)
             print(resolve_template_path(template))
+        elif args.command == "check":
+            report = check_project(args.path, args.targets or list(CHECK_TARGETS), args.timeout)
+            print_check(report, as_json=args.json)
+            if not report["passed"]:
+                sys.exit(1)
         elif args.command == "generate":
             generate_project(args, templates)
         elif args.command == "generate-docs":
