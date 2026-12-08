@@ -251,6 +251,50 @@ Cookie Factory never writes to template repositories. Compose mounts the
 entire template root read-only, while generated projects go to `build/` or a
 caller-selected output directory.
 
+## Supported interface for other tools
+
+The Cookie Factory AI plugin (`cookscodeinc/cookie-factory-openai-plugin`)
+calls Cookie Factory instead of copying it. These calls are a supported
+interface: they keep working across releases, new fields may be added, and
+renaming or removing anything is a breaking change noted in the release notes.
+Tests in `tests/test_cli_interface.py` hold them in place.
+
+Run them with `./cookie-factory.sh` (in the toolchain container) or, inside an
+environment that already has the toolchain, as
+`python scripts/cookie_factory.py`.
+
+Export the catalog as JSON. The output has the same fields as
+`cookiecutters.yml` (`schema_version`, `repository_owner`, `templates`) and can
+be passed back with `--catalog`:
+
+```shell
+./cookie-factory.sh list --json
+```
+
+Generate one project non-interactively, as the plugin's local worker does:
+
+```shell
+python scripts/cookie_factory.py --catalog CATALOG.json generate TEMPLATE \
+  --ref FULL_COMMIT_ID --ci --output-dir NEW_EMPTY_DIRECTORY \
+  --set key=value
+```
+
+- `--catalog` may name a JSON or YAML file in the `list --json` shape, for
+  example one holding only the approved entry.
+- `--ref` selects a commit that is already fetched in the template checkout
+  under `COOKIECUTTER_ROOT`; the checkout itself is never modified.
+- `--ci` skips post-generation setup; `--set` may be repeated and its values
+  are read as YAML scalars.
+- Without `--overwrite`, generation never replaces an existing project.
+
+Exit codes:
+
+| Code | Meaning                                                                                                                                                        |
+| ---- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0    | Done. `generate` prints `Generated TEMPLATE: PATH`                                                                                                             |
+| 1    | Refused or failed: unknown or disabled template, invalid catalog or ref, or a generation error. A refusal prints `Cookie Factory error: ...` on standard error |
+| 2    | Usage error (missing or unknown arguments)                                                                                                                     |
+
 ## GitHub Docs generation
 
 The host-friendly defaults still work when the Nutri-Matic virtual environment

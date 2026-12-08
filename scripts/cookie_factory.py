@@ -190,6 +190,25 @@ def list_templates(templates: list[dict[str, Any]]) -> None:
             print(f"  reason: {template['disabled_reason']}")
 
 
+def catalog_json(templates: list[dict[str, Any]]) -> dict[str, Any]:
+    """Return the validated catalog in the schema_version 1 shape, for other tools.
+
+    This is a supported interface: the Cookie Factory AI plugin builds its public
+    catalog from it. Add fields freely; renaming or removing one is a breaking change.
+    """
+    owners = {template["repository_owner"] for template in templates}
+    if len(owners) != 1:
+        raise CatalogError("the catalog must have exactly one repository_owner")
+    return {
+        "schema_version": 1,
+        "repository_owner": owners.pop(),
+        "templates": [
+            {key: value for key, value in template.items() if key != "repository_owner"}
+            for template in templates
+        ],
+    }
+
+
 def preserve_template_source(
     project: Path, snapshot: Path, template: dict[str, Any], ref: str
 ) -> None:
@@ -315,7 +334,10 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--catalog", type=Path, default=DEFAULT_CATALOG)
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    subparsers.add_parser("list", help="List enabled and disabled templates.")
+    list_parser = subparsers.add_parser("list", help="List enabled and disabled templates.")
+    list_parser.add_argument(
+        "--json", action="store_true", help="Print the catalog as JSON (a supported interface)."
+    )
 
     validate_parser = subparsers.add_parser("validate", help="Validate catalog structure.")
     validate_parser.add_argument("--require-paths", action="store_true")
@@ -355,7 +377,9 @@ def main() -> None:
     args = parser.parse_args()
     try:
         templates = load_catalog(args.catalog)
-        if args.command == "list":
+        if args.command == "list" and args.json:
+            print(json.dumps(catalog_json(templates), indent=2))
+        elif args.command == "list":
             list_templates(templates)
         elif args.command == "validate":
             if args.require_paths:
