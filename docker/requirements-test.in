@@ -13,7 +13,7 @@ pytest==9.2.0
 pytest-cookies==0.7.0
 PyYAML==6.0.4
 ruff==0.17.6
-sphinx-autodoc-typehints==3.6.1
+sphinx-autodoc-typehints==3.17.9
 sphinx-markdown-builder==0.6.11
 sphinx-rtd-theme==3.1.0
 twine==7.0.0
