@@ -1,4 +1,4 @@
-ansible-core==2.19.15
+ansible-core==2.22.1
 build==1.6.1
 bump-my-version==1.8.7
 cookiecutter==2.7.1
