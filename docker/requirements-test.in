@@ -12,7 +12,7 @@ pre-commit-hooks==6.0.0
 pytest==9.2.0
 pytest-cookies==0.7.0
 PyYAML==6.0.4
-ruff==0.17.6
+ruff==0.17.7
 sphinx-autodoc-typehints==3.6.1
 sphinx-markdown-builder==0.6.11
 sphinx-rtd-theme==3.1.0
