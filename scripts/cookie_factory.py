@@ -190,6 +190,164 @@ def list_templates(templates: list[dict[str, Any]]) -> None:
             print(f"  reason: {template['disabled_reason']}")
 
 
+def catalog_json(templates: list[dict[str, Any]]) -> dict[str, Any]:
+    """Return the validated catalog in the schema_version 1 shape, for other tools.
+
+    This is a supported interface: the Cookie Factory AI plugin builds its public
+    catalog from it. Add fields freely; renaming or removing one is a breaking change.
+    """
+    owners = {template["repository_owner"] for template in templates}
+    if len(owners) != 1:
+        raise CatalogError("the catalog must have exactly one repository_owner")
+    return {
+        "schema_version": 1,
+        "repository_owner": owners.pop(),
+        "templates": [
+            {key: value for key, value in template.items() if key != "repository_owner"}
+            for template in templates
+        ],
+    }
+
+
+JINJA_MARKERS = ("{{", "{%", "{#")
+
+
+def question_type(value: Any) -> str:
+    """Name the kind of answer a cookiecutter.json value expects."""
+    if isinstance(value, bool):
+        return "boolean"
+    if isinstance(value, list):
+        return "choice"
+    if isinstance(value, dict):
+        return "object"
+    if isinstance(value, (int, float)):
+        return "number"
+    return "string"
+
+
+def describe_questions(context: dict[str, Any]) -> list[dict[str, Any]]:
+    """Return the questions a template asks, in cookiecutter.json order.
+
+    Keys starting with an underscore are private template settings and are not
+    questions. A list offers choices and defaults to its first entry. A default
+    holding Jinja is computed from other answers when left unset.
+    """
+    prompts = context.get("__prompts__")
+    prompts = prompts if isinstance(prompts, dict) else {}
+    questions = []
+    for name, value in context.items():
+        if name.startswith("_"):
+            continue
+        kind = question_type(value)
+        question: dict[str, Any] = {"name": name, "type": kind}
+        if kind == "choice":
+            question["choices"] = value
+            question["default"] = value[0] if value else None
+        else:
+            question["default"] = value
+        question["computed"] = isinstance(value, str) and any(
+            marker in value for marker in JINJA_MARKERS
+        )
+        prompt = prompts.get(name)
+        if isinstance(prompt, str):
+            question["prompt"] = prompt
+        questions.append(question)
+    return questions
+
+
+def describe_template(template: dict[str, Any], ref: str | None) -> dict[str, Any]:
+    """Describe one enabled template's questions at a committed ref, read-only."""
+    if not template["enabled"]:
+        raise CatalogError(f"template {template['id']} is disabled: {template['disabled_reason']}")
+    path = resolve_template_path(template)
+    validate_paths([template], template_root())
+    selected = selected_ref(template, ref)
+    with template_snapshot(path, selected) as snapshot:
+        try:
+            context = json.loads((snapshot / "cookiecutter.json").read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as error:
+            raise CatalogError(f"{template['id']} has an unreadable cookiecutter.json") from error
+    if not isinstance(context, dict):
+        raise CatalogError(f"{template['id']} cookiecutter.json must be an object")
+    return {
+        "id": template["id"],
+        "name": template["name"],
+        "ref": selected,
+        "commit": commit_of(path, selected),
+        "questions": describe_questions(context),
+    }
+
+
+def commit_of(path: Path, ref: str) -> str:
+    """Return the commit ID template_snapshot used for REF."""
+    git = ["git", "-c", f"safe.directory={path}", "-C", str(path), "rev-parse", "--verify"]
+    for candidate in (f"refs/remotes/origin/{ref}", ref):
+        result = subprocess.run(
+            [*git, f"{candidate}^{{commit}}"], capture_output=True, text=True, check=False
+        )
+        if result.returncode == 0:
+            return result.stdout.strip()
+    raise CatalogError(f"ref {ref!r} is unavailable in {path}; fetch it on the host first")
+
+
+CHECK_TARGETS = ("install", "lint-check", "test")
+CHECK_OUTPUT_LINES = 40
+TARGET_NAME = re.compile(r"[a-z][a-z0-9_-]{0,47}")
+
+
+def check_project(path: Path, targets: list[str], timeout: int) -> dict[str, Any]:
+    """Run a generated project's own Make targets in order and report each one.
+
+    Runs `make CI=1 TARGET` in the project, never in a template checkout. A target
+    the Makefile does not define is reported as missing; the check passes only
+    when every requested target passes.
+    """
+    project = path.expanduser().resolve()
+    if not (project / "Makefile").is_file():
+        raise CatalogError(f"no Makefile in {project}")
+    root = template_root()
+    if project == root or project.is_relative_to(root):
+        raise CatalogError("check runs generated projects, not template checkouts")
+    for target in targets:
+        if not TARGET_NAME.fullmatch(target):
+            raise CatalogError(f"invalid make target: {target!r}")
+    results = []
+    for target in targets:
+        try:
+            done = subprocess.run(
+                ["make", "--no-print-directory", "-C", str(project), "CI=1", target],
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+                stdin=subprocess.DEVNULL,
+                env={**os.environ, "CI": "1"},
+                check=False,
+            )
+        except subprocess.TimeoutExpired as expired:
+            output = expired.stdout or ""
+            output = output.decode(errors="replace") if isinstance(output, bytes) else output
+            results.append(
+                {
+                    "target": target,
+                    "status": "timed-out",
+                    "exit_code": None,
+                    "output": output.splitlines()[-CHECK_OUTPUT_LINES:],
+                }
+            )
+            continue
+        missing = f"No rule to make target '{target}'" in done.stderr
+        status = "passed" if done.returncode == 0 else "missing" if missing else "failed"
+        lines = (done.stdout + done.stderr).splitlines()[-CHECK_OUTPUT_LINES:]
+        results.append(
+            {"target": target, "status": status, "exit_code": done.returncode, "output": lines}
+        )
+    return {
+        "path": str(project),
+        "passed": all(result["status"] == "passed" for result in results),
+        "checks": results,
+    }
+
+
 def preserve_template_source(
     project: Path, snapshot: Path, template: dict[str, Any], ref: str
 ) -> None:
@@ -315,13 +473,25 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--catalog", type=Path, default=DEFAULT_CATALOG)
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    subparsers.add_parser("list", help="List enabled and disabled templates.")
+    list_parser = subparsers.add_parser("list", help="List enabled and disabled templates.")
+    list_parser.add_argument(
+        "--json", action="store_true", help="Print the catalog as JSON (a supported interface)."
+    )
 
     validate_parser = subparsers.add_parser("validate", help="Validate catalog structure.")
     validate_parser.add_argument("--require-paths", action="store_true")
 
     path_parser = subparsers.add_parser("path", help="Print one local template path.")
     path_parser.add_argument("template")
+
+    describe_parser = subparsers.add_parser(
+        "describe", help="Print one template's questions and defaults."
+    )
+    describe_parser.add_argument("template")
+    describe_parser.add_argument("--ref", help="Describe a fetched local Git ref instead.")
+    describe_parser.add_argument(
+        "--json", action="store_true", help="Print JSON (a supported interface)."
+    )
 
     generate_parser = subparsers.add_parser("generate", help="Generate from one template.")
     generate_parser.add_argument("template")
@@ -332,6 +502,24 @@ def build_parser() -> argparse.ArgumentParser:
     )
     generate_parser.add_argument("--overwrite", action="store_true")
     generate_parser.add_argument("--ci", action="store_true", help="Skip post-generation setup.")
+
+    check_parser = subparsers.add_parser(
+        "check", help="Run a generated project's own checks and report each one."
+    )
+    check_parser.add_argument("path", type=Path)
+    check_parser.add_argument(
+        "--target",
+        dest="targets",
+        action="append",
+        metavar="TARGET",
+        help=f"Make target to run (repeatable; default: {' '.join(CHECK_TARGETS)}).",
+    )
+    check_parser.add_argument(
+        "--timeout", type=int, default=900, help="Seconds allowed for each target."
+    )
+    check_parser.add_argument(
+        "--json", action="store_true", help="Print JSON (a supported interface)."
+    )
 
     docs_parser = subparsers.add_parser(
         "generate-docs", help="Generate Cookie Factory documentation."
@@ -349,14 +537,41 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def show(args: argparse.Namespace, templates: list[dict[str, Any]]) -> None:
+    """Print the catalog (list) or one template's questions (describe)."""
+    if args.command == "list":
+        if args.json:
+            print(json.dumps(catalog_json(templates), indent=2))
+        else:
+            list_templates(templates)
+        return
+    description = describe_template(select_template(templates, args.template), args.ref)
+    if args.json:
+        print(json.dumps(description, indent=2))
+        return
+    print(f"{description['id']} at {description['ref']} ({description['commit']})")
+    for question in description["questions"]:
+        print(f"  {question['name']}: {json.dumps(question['default'])}")
+
+
+def print_check(report: dict[str, Any], *, as_json: bool) -> None:
+    """Print a check report as JSON or one line per target."""
+    if as_json:
+        print(json.dumps(report, indent=2))
+        return
+    for result in report["checks"]:
+        print(f"{result['status']:<10} make {result['target']}")
+    print("All checks passed." if report["passed"] else "Some checks did not pass.")
+
+
 def main() -> None:
     """Run the selected catalog operation with concise errors."""
     parser = build_parser()
     args = parser.parse_args()
     try:
         templates = load_catalog(args.catalog)
-        if args.command == "list":
-            list_templates(templates)
+        if args.command in {"list", "describe"}:
+            show(args, templates)
         elif args.command == "validate":
             if args.require_paths:
                 validate_paths(templates, template_root())
@@ -364,6 +579,11 @@ def main() -> None:
         elif args.command == "path":
             template = select_template(templates, args.template)
             print(resolve_template_path(template))
+        elif args.command == "check":
+            report = check_project(args.path, args.targets or list(CHECK_TARGETS), args.timeout)
+            print_check(report, as_json=args.json)
+            if not report["passed"]:
+                sys.exit(1)
         elif args.command == "generate":
             generate_project(args, templates)
         elif args.command == "generate-docs":
