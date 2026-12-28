@@ -7,6 +7,7 @@ node_modules/
 .pytest_cache/
 .ruff_cache/
 *-cookiecutter
+clubpoker
 nutri_matic
 typescript
 testing

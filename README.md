@@ -361,8 +361,7 @@ and `template-generator.sh` scripts remain for compatibility. New automation
 should use `cookie-factory.sh` and the catalog IDs so every template shares the
 same container and validation path. They write what they make under
 `./build` or the current directory, take `cookiecutter` from `PATH` or from the
-virtual environment named by `PYTHON_ACTIVATE`, and `template-generator.sh`
-needs `PROJECT_NAME`.
+virtual environment named by `PYTHON_ACTIVATE`.
 
 ## Kubernetes
 

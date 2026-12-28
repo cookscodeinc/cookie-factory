@@ -12,6 +12,7 @@
         "package-lock.json"
     ],
     "flagWords": ["hte"],
+    "words": ["clubpoker"],
     "dictionaries": [
         "bash",
         "companies",

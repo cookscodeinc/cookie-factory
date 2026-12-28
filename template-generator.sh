@@ -2,8 +2,8 @@
 
 set -euo pipefail
 
-PROJECT_NAME="${PROJECT_NAME:?Set PROJECT_NAME to the name of the new project}"
-SLUG_NAME="${SLUG_NAME:-$PROJECT_NAME}"
+PROJECT_NAME="ClubPoker"
+SLUG_NAME="ClubPoker"
 TEMPLATE="cookiecutter-cookiecutter"
 LICENSE="GPL-3.0-or-later"
 BRANCH="${BRANCH:-main}"
