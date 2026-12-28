@@ -106,7 +106,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: cookscodeinc/cspell-dictionary
-          ref: 8b7b3a5b77e8bb524b236db62056b69adf8f5a15
+          ref: 6f2a5555367df9b0e817a2446edd191f951ae070
           path: dictionary
           persist-credentials: false
 

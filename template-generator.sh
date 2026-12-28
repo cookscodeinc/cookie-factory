@@ -2,24 +2,17 @@
 
 set -euo pipefail
 
-PYTHON_VENV="$HOME/projects/nutri-matic/.venv/bin/activate"
-
-printf '%s\n' "$PYTHON_VENV"
-
-PROJECT_NAME="ClubPoker"
-SLUG_NAME="ClubPoker"
+PROJECT_NAME="${PROJECT_NAME:?Set PROJECT_NAME to the name of the new project}"
+SLUG_NAME="${SLUG_NAME:-$PROJECT_NAME}"
 TEMPLATE="cookiecutter-cookiecutter"
 LICENSE="GPL-3.0-or-later"
 BRANCH="${BRANCH:-main}"
 DESCRIPTION="Cookiecutter utilities for streamlining development and utilization of Cookiecutter templates."
 
-# Ensure the venv exists
-if [[ -f "$PYTHON_VENV" ]]; then
+# A virtual environment that holds cookiecutter, when cookiecutter is not on PATH.
+if [[ -n "${PYTHON_ACTIVATE:-}" ]]; then
 	# shellcheck disable=SC1090
-	source "$PYTHON_VENV"
-else
-	printf 'Virtual environment not found at %s\n' "$PYTHON_VENV" >&2
-	exit 1
+	source "$PYTHON_ACTIVATE"
 fi
 
 if [[ -z "$SLUG_NAME" || "$SLUG_NAME" == "." || "$SLUG_NAME" == ".." || "$SLUG_NAME" == */* ]]; then
@@ -34,4 +27,3 @@ cookiecutter "git@github.com:cookscodeinc/${TEMPLATE}.git" \
 	project_name="$PROJECT_NAME" \
 	description="$DESCRIPTION" \
 	license="$LICENSE"
-deactivate

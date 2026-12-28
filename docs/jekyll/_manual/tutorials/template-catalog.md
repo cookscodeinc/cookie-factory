@@ -52,10 +52,8 @@ The enabled IDs are:
 - `python3`
 - `sphinx`
 
-`typescript` is cataloged but disabled because its repository does not contain
-a templated project directory. Selecting it fails with the recorded structural
-reason instead of silently skipping validation. Repair that template and add an
-upstream test interface before changing its catalog entry to enabled.
+A disabled entry carries a `disabled_reason`; selecting it fails with that reason
+instead of silently skipping validation.
 
 `make test` runs every enabled repository's own bake suite without network
 access. GitHub Actions checks out the same default branches as sibling repositories

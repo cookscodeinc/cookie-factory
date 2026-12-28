@@ -77,7 +77,6 @@ cli
 clockskew
 cloudcannon
 cloudflared
-clubpoker
 clubwpt
 cmcha
 cni
@@ -210,7 +209,6 @@ ionicon
 ionrows
 ipam
 iprop
-user
 jcook3701
 jellyfin
 jemalloc2

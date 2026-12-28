@@ -75,8 +75,7 @@ make test
 
 This runs Cookie Factory's tests, all 41 upstream bake tests from the five
 enabled templates, a real GitHub Docs generation, and assertions over the
-generated GitHub Pages routing and content. TypeScript remains cataloged but is
-skipped with its structural failure recorded explicitly.
+generated GitHub Pages routing and content.
 
 Run a real Jekyll remote-theme build when network verification is required:
 
@@ -243,9 +242,8 @@ Use the generic wrapper for context overrides:
 ```
 
 Available enabled IDs are `ansible-galaxy`, `cookiecutter`, `github-docs`,
-`python3`, and `sphinx`. The `typescript` entry is intentionally disabled
-because that repository does not yet contain a templated project directory.
-Attempting to generate a disabled entry fails with the recorded reason.
+`python3`, and `sphinx`. Attempting to generate a disabled entry fails with the
+recorded reason.
 
 Cookie Factory never writes to template repositories. Compose mounts the
 entire template root read-only, while generated projects go to `build/` or a
@@ -359,7 +357,10 @@ at [cookscodeinc.github.io/cookie-factory](https://cookscodeinc.github.io/cookie
 The older `cookie-cookie.sh`, `ansible-galaxy-cookie.sh`, `python-3-cookie.sh`,
 and `template-generator.sh` scripts remain for compatibility. New automation
 should use `cookie-factory.sh` and the catalog IDs so every template shares the
-same container and validation path.
+same container and validation path. They write what they make under
+`./build` or the current directory, take `cookiecutter` from `PATH` or from the
+virtual environment named by `PYTHON_ACTIVATE`, and `cookie-cookie.sh` and
+`template-generator.sh` need `PROJECT` or `PROJECT_NAME`.
 
 ## Kubernetes
 
