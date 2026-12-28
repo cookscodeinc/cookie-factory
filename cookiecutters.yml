@@ -42,3 +42,14 @@ templates:
     ref: main
     enabled: true
     upstream_tests: true
+
+  - id: typescript
+    name: TypeScript Cookiecutter
+    directory: typescript-cookiecutter
+    repository: typescript-cookiecutter
+    ref: master
+    enabled: false
+    upstream_tests: false
+    disabled_reason: >-
+      The repository has no templated project directory and Cookiecutter raises
+      NonTemplatedInputDirException. Repair the template before enabling it.

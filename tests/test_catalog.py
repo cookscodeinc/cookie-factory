@@ -35,27 +35,29 @@ def test_catalog_covers_every_local_cookiecutter() -> None:
         "github-docs",
         "python3",
         "sphinx",
+        "typescript",
     }
     enabled = {template["id"] for template in templates if template["enabled"]}
     assert enabled == {"ansible-galaxy", "cookiecutter", "github-docs", "python3", "sphinx"}
 
 
-def test_a_disabled_entry_is_refused_with_its_reason(tmp_path: Path) -> None:
-    """Do not silently claim support for a template that is switched off."""
-    document = catalog_document()
-    document["templates"][0].update(enabled=False, upstream_tests=False, disabled_reason="made-up reason")
-    catalog = tmp_path / "catalog.yml"
-    catalog.write_text(yaml.safe_dump(document), encoding="utf-8")
-    identifier = document["templates"][0]["id"]
+def test_typescript_is_explicitly_disabled() -> None:
+    """Do not silently claim support for the structurally incomplete template."""
+    typescript = next(
+        template for template in catalog_templates() if template["id"] == "typescript"
+    )
+    assert typescript["enabled"] is False
+    assert typescript["upstream_tests"] is False
+    assert "NonTemplatedInputDirException" in typescript["disabled_reason"]
 
     result = subprocess.run(
-        [sys.executable, str(CATALOG_SCRIPT), "--catalog", str(catalog), "generate", identifier, "--ci"],
+        [sys.executable, str(CATALOG_SCRIPT), "generate", "typescript", "--ci"],
         text=True,
         capture_output=True,
         check=False,
     )
     assert result.returncode == 1
-    assert f"template {identifier} is disabled" in result.stderr
+    assert "template typescript is disabled" in result.stderr
 
 
 def test_ci_checkouts_match_enabled_catalog() -> None:

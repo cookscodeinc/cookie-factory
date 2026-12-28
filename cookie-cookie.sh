@@ -1,6 +1,11 @@
 #!/bin/bash
 
-PROJECT="${PROJECT:?Set PROJECT to the name of the new template}"
+# PROJECT=flatpak
+# PROJECT=cookiecutter-cookiecutter
+# PROJECT=ansible-galaxy-cookiecutter
+# PROJECT=python3-cookiecutter
+# PROJECT=ansible-config-cookiecutter
+PROJECT=typescript-cookiecutter
 
 LICENSE="GPL-3.0-or-later"
 
@@ -19,6 +24,6 @@ cookiecutter git@github.com:cookscodeinc/cookiecutter-cookiecutter.git \
 	--checkout "$BRANCH" \
 	--no-input \
 	project_name="$PROJECT" \
-	description="${DESCRIPTION:-Cookiecutter template project.}" \
+	description="**Typescript** cookiecutter project." \
 	license="$LICENSE"
 

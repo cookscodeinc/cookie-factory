@@ -47,21 +47,14 @@ def test_list_json_reads_a_json_catalog(tmp_path: Path) -> None:
 
 def test_documented_exit_codes(tmp_path: Path) -> None:
     """Exit 1 for a refused request, 2 for a usage error (see README)."""
-    catalog = tmp_path / "catalog.json"
-    document = json.loads(run("list", "--json").stdout)
-    entries = document["templates"] if isinstance(document, dict) else document
-    entries[0].update(enabled=False, disabled_reason="made-up reason")
-    catalog.write_text(json.dumps(document), encoding="utf-8")
-    output = tmp_path / "output"
-    output.mkdir()
-    disabled = run("--catalog", str(catalog), "generate", entries[0]["id"], "--ci", "--output-dir", str(output))
+    disabled = run("generate", "typescript", "--ci", "--output-dir", str(tmp_path))
     assert disabled.returncode == REFUSED
     assert disabled.stderr.startswith("Cookie Factory error:")
     assert "disabled" in disabled.stderr
     unknown = run("generate", "no-such-template", "--ci", "--output-dir", str(tmp_path))
     assert unknown.returncode == REFUSED
     assert run("generate").returncode == USAGE_ERROR
-    assert not any(output.iterdir())
+    assert not any(tmp_path.iterdir())
 
 
 def fixture_template(tmp_path: Path) -> tuple[Path, Path, str]:
