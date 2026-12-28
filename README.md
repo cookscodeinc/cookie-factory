@@ -1,6 +1,6 @@
 # Cookie Factory
 
-Cookie Factory provides repeatable project-generation wrappers for Cook's Code,
+Cookie Factory provides repeatable project-generation wrappers for Cook's Code, Inc.,
 Inc. Development and verification run in containers so the host does not need a
 project-specific Python virtual environment, Ruby installation, Jekyll, Node.js,
 or linting tools.
@@ -29,7 +29,7 @@ make build
 ```
 
 The offline spelling checks use an exact snapshot of the shared
-[Cook's Code dictionary](https://github.com/cookscodeinc/cspell-dictionary)
+[Cook's Code, Inc. dictionary](https://github.com/cookscodeinc/cspell-dictionary)
 under `vendor/cspell-dictionary`. CI compares it against the pinned upstream
 commit before starting the network-isolated containers. Update the snapshot
 from the canonical repository rather than editing its word list here.

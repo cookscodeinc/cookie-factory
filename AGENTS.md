@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Cookie Factory provides repeatable wrapper scripts for generating Cook's Code
+Cookie Factory provides repeatable wrapper scripts for generating Cook's Code, Inc.
 projects. `cookiecutters.yml` catalogs every supported sibling template; all
 enabled upstream bake suites run in the shared container. GitHub Docs also has
 a generated-site integration build.

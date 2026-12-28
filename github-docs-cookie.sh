@@ -32,7 +32,7 @@ if [[ -z "$COMPANY" ]]; then
 	COMPANY="Cook's Code, Inc."
 fi
 if [[ -z "$DESCRIPTION" ]]; then
-	DESCRIPTION="Containerized project generators for repeatable Cook's Code repositories."
+	DESCRIPTION="Containerized project generators for repeatable Cook's Code, Inc. repositories."
 fi
 
 GENERATED_PROJECT="$OUTPUT_DIR/$PROJECT_SLUG"

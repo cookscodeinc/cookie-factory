@@ -1,7 +1,7 @@
 ---
 layout: "default"
 title: "Cookie Factory"
-description: "Containerized project generators for repeatable Cook's Code repositories."
+description: "Containerized project generators for repeatable Cook's Code, Inc. repositories."
 author: "Jared W. Cook"
 nav_order: 1
 ---
