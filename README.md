@@ -1,6 +1,6 @@
 # Cookie Factory
 
-Cookie Factory provides repeatable project-generation wrappers for Cook's Code,
+Cookie Factory provides repeatable project-generation wrappers for Cook's Code, Inc.,
 Inc. Development and verification run in containers so the host does not need a
 project-specific Python virtual environment, Ruby installation, Jekyll, Node.js,
 or linting tools.
@@ -28,11 +28,11 @@ Build the toolchain once:
 make build
 ```
 
-The offline spelling checks use an exact snapshot of the shared
-[Cook's Code dictionary](https://github.com/cookscodeinc/cspell-dictionary)
-under `vendor/cspell-dictionary`. CI compares it against the pinned upstream
-commit before starting the network-isolated containers. Update the snapshot
-from the canonical repository rather than editing its word list here.
+The offline spelling checks use the shared
+[Cook's Code, Inc. dictionary](https://github.com/cookscodeinc/cspell-dictionary),
+the Git submodule `vendor/cspell-dictionary`. CI checks it out before starting
+the network-isolated containers. Change its word list in its own repository
+rather than here.
 
 Run the complete lint suite without runtime network access:
 
@@ -359,7 +359,9 @@ at [cookscodeinc.github.io/cookie-factory](https://cookscodeinc.github.io/cookie
 The older `cookie-cookie.sh`, `ansible-galaxy-cookie.sh`, `python-3-cookie.sh`,
 and `template-generator.sh` scripts remain for compatibility. New automation
 should use `cookie-factory.sh` and the catalog IDs so every template shares the
-same container and validation path.
+same container and validation path. They write what they make under
+`./build` or the current directory, take `cookiecutter` from `PATH` or from the
+virtual environment named by `PYTHON_ACTIVATE`.
 
 ## Kubernetes
 

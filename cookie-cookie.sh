@@ -14,8 +14,11 @@ BRANCH="${BRANCH:-main}"
 # Note: Github Docs Cookiecutter Project
 # cookiecutter git@github.com:cookscodeinc/github-docs-cookiecutter.git --checkout develop
 rm -rf "$PROJECT"
-# shellcheck disable=SC1091
-source "$HOME/projects/nutri-matic/.venv/bin/activate"
+# A virtual environment that holds cookiecutter, when cookiecutter is not on PATH.
+if [[ -n "${PYTHON_ACTIVATE:-}" ]]; then
+	# shellcheck disable=SC1090
+	source "$PYTHON_ACTIVATE"
+fi
 # Note: Ansible Galaxy Cookiecutter Project
 cookiecutter git@github.com:cookscodeinc/cookiecutter-cookiecutter.git \
 	--checkout "$BRANCH" \
@@ -24,4 +27,3 @@ cookiecutter git@github.com:cookscodeinc/cookiecutter-cookiecutter.git \
 	description="**Typescript** cookiecutter project." \
 	license="$LICENSE"
 
-deactivate

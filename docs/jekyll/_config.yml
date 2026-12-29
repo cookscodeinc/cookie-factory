@@ -4,7 +4,7 @@
 # Common site metadata and GitHub Pages routing
 # -----------------------------------------------------------------------------
 title: "Cookie Factory"
-description: "Containerized project generators for repeatable Cook's Code repositories."
+description: "Containerized project generators for repeatable Cook's Code, Inc. repositories."
 author: "Jared W. Cook"
 company: "Cook's Code, Inc."
 email: "cookscodeinc+github@gmail.com"
@@ -137,4 +137,4 @@ exclude:
 # Additional site metadata. Jekyll SEO Tag principally uses top-level fields.
 seo:
   title: "Cookie Factory Documentation"
-  description: "Containerized project generators for repeatable Cook's Code repositories."
+  description: "Containerized project generators for repeatable Cook's Code, Inc. repositories."
