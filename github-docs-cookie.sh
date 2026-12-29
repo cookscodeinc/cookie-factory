@@ -5,14 +5,13 @@ set -euo pipefail
 OUTPUT_DIR="${OUTPUT_DIR:-./build}"
 INSTALL_DIR="${INSTALL_DIR:-}"
 GEMFILE_LOCK_SOURCE="${GEMFILE_LOCK_SOURCE:-}"
-# OUTPUT_DIR="$HOME/projects/"
 
-PYTHON_ENV="${PYTHON_ENV:-$HOME/projects/nutri-matic}"
-PYTHON_ACTIVATE="${PYTHON_ACTIVATE-$PYTHON_ENV/.venv/bin/activate}"
+# A directory with a .venv that holds cookiecutter, when cookiecutter is not on PATH.
+PYTHON_ENV="${PYTHON_ENV:-}"
+PYTHON_ACTIVATE="${PYTHON_ACTIVATE-${PYTHON_ENV:+$PYTHON_ENV/.venv/bin/activate}}"
 
 PROJECT="${PROJECT:-Cookie Factory}"
 PROJECT_SLUG="${PROJECT_SLUG:-cookie-factory}"
-# PROJECT="example-app"
 
 COOKIE_REPO="${COOKIE_REPO:-git@github.com:cookscodeinc/github-docs-cookiecutter.git}"
 BRANCH="${BRANCH-main}"
@@ -22,7 +21,6 @@ PAGES_SITE_TYPE="${PAGES_SITE_TYPE:-project}"
 CUSTOM_DOMAIN="${CUSTOM_DOMAIN:-}"
 COMPANY="${COMPANY:-}"
 FORMSPREE_FORM_PATH="${FORMSPREE_FORM_PATH:-}"
-# DESCRIPTION="Welcome to the example repository."
 DESCRIPTION="${DESCRIPTION:-}"
 GITHUB_ORG="${GITHUB_ORG:-cookscodeinc}"
 LICENSE="${LICENSE:-GPL-3.0-or-later}"
@@ -34,7 +32,7 @@ if [[ -z "$COMPANY" ]]; then
 	COMPANY="Cook's Code, Inc."
 fi
 if [[ -z "$DESCRIPTION" ]]; then
-	DESCRIPTION="Containerized project generators for repeatable Cook's Code repositories."
+	DESCRIPTION="Containerized project generators for repeatable Cook's Code, Inc. repositories."
 fi
 
 GENERATED_PROJECT="$OUTPUT_DIR/$PROJECT_SLUG"

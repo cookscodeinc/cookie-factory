@@ -38,7 +38,7 @@ def template_root() -> Path:
     configured = os.environ.get("COOKIECUTTER_ROOT")
     if configured:
         return Path(configured).expanduser().resolve()
-    return (Path.home() / "projects/cookscodeinc").resolve()
+    return PROJECT_ROOT.parent.resolve()
 
 
 def load_catalog(path: Path = DEFAULT_CATALOG) -> list[dict[str, Any]]:

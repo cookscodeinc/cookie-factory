@@ -10,7 +10,7 @@
 
 ## Overview
 
-Cookie Factory provides repeatable wrapper scripts for generating Cook's Code
+Cookie Factory provides repeatable wrapper scripts for generating Cook's Code, Inc.
 projects. Its Docker Compose toolchain validates the wrappers against the
 default-branch GitHub Docs Cookiecutter without requiring Python, Ruby, Bundler,
 Jekyll, Node.js, or linting tools on the host.

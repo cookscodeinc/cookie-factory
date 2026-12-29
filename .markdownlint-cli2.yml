@@ -10,5 +10,5 @@ config:
 ignores:
   - "build/**"
   - "LICENSE.md"
-  - "vendor/cspell-dictionary/LICENSE.md"
+  - "vendor/cspell-dictionary/**"
   - "node_modules/**"
