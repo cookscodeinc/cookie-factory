@@ -5,5 +5,5 @@ LICENSE.md
 node_modules/
 cla/v1/signatures.json
 
-# Preserve the byte-exact canonical dictionary snapshot.
-vendor/cspell-dictionary/cspell.json
+# The shared dictionary is a submodule; its files are kept in its own repository.
+vendor/cspell-dictionary/
