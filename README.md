@@ -28,11 +28,11 @@ Build the toolchain once:
 make build
 ```
 
-The offline spelling checks use an exact snapshot of the shared
-[Cook's Code, Inc. dictionary](https://github.com/cookscodeinc/cspell-dictionary)
-under `vendor/cspell-dictionary`. CI compares it against the pinned upstream
-commit before starting the network-isolated containers. Update the snapshot
-from the canonical repository rather than editing its word list here.
+The offline spelling checks use the shared
+[Cook's Code, Inc. dictionary](https://github.com/cookscodeinc/cspell-dictionary),
+the Git submodule `vendor/cspell-dictionary`. CI checks it out before starting
+the network-isolated containers. Change its word list in its own repository
+rather than here.
 
 Run the complete lint suite without runtime network access:
 
