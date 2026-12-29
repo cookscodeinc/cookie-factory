@@ -20,6 +20,22 @@ apt_install() {
 		install --yes --quiet --no-install-recommends "$@"
 }
 
+# The shared spelling dictionary is the submodule vendor/cspell-dictionary; the job's own token cannot read that
+# repository, so it is fetched here with the same read-only token (develop: the dictionary follows its repository).
+fetch_dictionary() {
+	: "${CI_READ_TOKEN:?CI_READ_TOKEN is not set (the Ansible-managed read credential)}"
+	: "${CI_READ_URL:?CI_READ_URL is not set}"
+	local auth owner
+	auth="$(printf 'x-access-token:%s' "$CI_READ_TOKEN" | base64 -w0)"
+	owner="$(/opt/venv/bin/python -c 'import sys, yaml; print(yaml.safe_load(open(sys.argv[1]))["repository_owner"])' \
+		"$workspace/cookiecutters.yml")"
+	GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader \
+		GIT_CONFIG_VALUE_0="Authorization: Basic $auth" \
+		git clone --quiet --branch develop "$CI_READ_URL/$owner/cspell-dictionary.git" \
+		"$workspace/vendor/cspell-dictionary"
+	printf 'dictionary at %s\n' "$(git -C "$workspace/vendor/cspell-dictionary" rev-parse HEAD)"
+}
+
 clone_templates() {
 	: "${CI_READ_TOKEN:?CI_READ_TOKEN is not set (the Ansible-managed read credential)}"
 	: "${CI_READ_URL:?CI_READ_URL is not set}"
@@ -56,6 +72,7 @@ install() {
 	bundle config set --global frozen true
 	bundle install --gemfile /opt/jekyll/Gemfile --jobs 4 --retry 3
 	clone_templates
+	fetch_dictionary
 }
 
 run_tests() {
