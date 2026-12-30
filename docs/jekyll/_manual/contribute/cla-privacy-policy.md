@@ -5,47 +5,35 @@ nav_order: 3
 parent: "Contribute"
 ---
 
-# Cookie Factory CLA Privacy Policy
+## cookie-factory CLA Privacy Policy
 
-This policy applies to the electronic Contributor License Agreement (CLA)
-process for Cookie Factory.
+## Collection and storage of personal data and the nature and purpose of their use
 
-## Information collected
+Most Project business is conducted publicly, and privacy of submitted information is not expected.
 
-When You accept the CLA through a pull-request comment, the CLA workflow records
-GitHub account and contribution metadata, including:
+Specifically, information is exchanged via public email lists and public code repositories. Public code repositories use patch submission, pull requests, discussions, and bug reports. None of these tools keep submitted information private. They are publicly accessible and archived in multiple locations around the world, by the Project and third parties.
 
-- GitHub login and numeric account identifier
-- Signing-comment identifier and timestamp
-- Repository identifier and pull-request number
+Do not submit private personal information, such as a home address, personal
+phone number, identity document or private email address, through these public
+mechanisms.
 
-The workflow does not request Your legal name, postal address, telephone
-number, or email address. Do not include additional personal information in the
-signing comment.
+## Electronic CLA signatures
 
-## Purpose and legal record
+The Project uses CLA Assistant to record acceptance of the contributor
+agreement. When you sign on a pull request, the signing comment is public.
+The signature record can include your GitHub username and numeric account ID,
+the pull request number, comment ID, timestamp and repository ID. These
+records are used to verify contributor acceptance and maintain a record of
+the agreement version.
 
-This information documents which authenticated GitHub account accepted the CLA
-and verifies CLA coverage for contributions. A GitHub account signature is
-evidence of acceptance by that account; it is not independent proof of the
-legal identity behind the account.
+Version 2 signatures are stored on the public `cla-signatures` branch at
+`cla/v2/signatures.json`. Earlier signature records are retained separately.
+The records and signing comments may remain accessible in Git history,
+forks, archives and copies maintained by third parties.
 
-## Public storage and sharing
-
-Version 2 signatures are stored in `cla/v2/signatures.json` on the public
-`cla-signatures` branch of the Cookie Factory repository. Earlier records are retained separately. The signing comment,
-pull request, and related workflow logs are also processed and hosted by
-GitHub. These records may be publicly accessible, copied, indexed, and archived
-by GitHub and other parties.
-
-GitHub processes this information under the
-[GitHub Privacy Statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).
-No signature database is operated outside GitHub for this workflow.
-
-## Retention and requests
-
-Signature records are retained as part of the project's contribution and
-licensing history. Send correction requests and privacy questions to
-[Cook's Code, Inc.](mailto:cookscodeinc+github@gmail.com). Removing or
-correcting a public record does not by itself revoke licenses granted for
-Contributions already submitted under the CLA.
+The CLA workflow does not ask you to provide a legal name, home address,
+private email address or identity document in a public comment. If you need
+to discuss corporate signing authority or have questions about signature
+data, contact the Project through the maintainers at
+[contact@cookscodeinc.com](mailto:contact@cookscodeinc.com).
+Do not post sensitive information in an issue or pull request.

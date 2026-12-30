@@ -13,7 +13,7 @@ Contributions are welcome. By participating, you agree to follow the
   will provide signing instructions on your first pull request.
 
   ```text
-  I have read the Cookie Factory CLA v2.0 and I hereby sign the CLA
+  I have read the cookie-factory CLA v2.0 and I hereby sign the CLA
   ```
 
 ## Development workflow
