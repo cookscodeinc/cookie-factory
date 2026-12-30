@@ -1,6 +1,6 @@
 ansible-core==2.19.15
 build==1.6.1
-bump-my-version==1.8.7
+bump-my-version==1.8.8
 cookiecutter==2.7.1
 galaxy-importer==0.4.45
 jinja2-time==0.2.0
