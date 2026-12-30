@@ -1,109 +1,58 @@
-# Cookie Factory Individual Contributor License Agreement V2.0
+## cookie-factory Contributor License Agreement ("Agreement") V2.0
 
-> This version is associated with `cla/v2/signatures.json`. Material changes require a new agreement version and signature file.
+This agreement is adapted from, and differs from, the [Apache Software Foundation Individual Contributor License Agreement V2.2](https://www.apache.org/licenses/icla.pdf). It is an agreement with Cook's Code, Inc., not with the Apache Software Foundation.
 
-This agreement is adapted from the Apache Software Foundation Individual
-Contributor License Agreement V2.2. It has been modified for Cookie Factory
-and is not an Apache Software Foundation agreement.
+Thank you for your interest in __cookie-factory__, maintained by Cook's Code, Inc. (the "Project" for purposes of this Agreement). In this Agreement, references to the Project as a contracting party or license recipient mean Cook's Code, Inc.. To clarify the intellectual property license granted with Contributions from any person or entity, the Project must have on file a signed Contributor License Agreement ("CLA") from each Contributor, indicating agreement with the license terms below. This agreement is for your protection as a Contributor as well as the protection of the Project and its users. It does not change your rights to use your own Contributions for any other purpose.
 
-Thank you for your interest in Cookie Factory. Cook's Code, Inc. (the
-"Project Owner") requires an accepted Contributor License Agreement
-("Agreement") from each Contributor to clarify the intellectual-property
-license granted with Contributions. This Agreement protects both the
-Contributor and the Project Owner. It does not change Your right to use Your
-own Contributions for any other purpose.
+You accept and agree to the following terms and conditions for Your Contributions (present and future) that you submit to the Project. In return, the Project shall not use Your Contributions in a way that is contrary to the public benefit. The Project may engage in commercial activities consistent with this Agreement and applicable law. Except for the license granted herein to the Project and recipients of software distributed by the Project, You reserve all right, title, and interest in and to Your Contributions.
 
-You accept the following terms for Your present and future Contributions.
-Except for the licenses granted in this Agreement, You reserve all right,
-title, and interest in and to Your Contributions.
-
-1. **Definitions.** "You" (or "Your") means the copyright owner or legal
-   entity authorized by the copyright owner that is making this Agreement with
-   the Project Owner. For legal entities, the entity making a Contribution and
-   all entities that control, are controlled by, or are under common control
-   with that entity are considered a single Contributor. "Control" means (i)
-   the direct or indirect power to direct or manage the entity, whether by
-   contract or otherwise, (ii) ownership of fifty percent (50%) or more of its
-   outstanding shares, or (iii) beneficial ownership of the entity.
-
-   "Contribution" means any original work of authorship, including any
-   modification or addition to an existing work, intentionally submitted by
-   You to the Project Owner for inclusion in or documentation of Cookie Factory
-   (the "Work"). "Submitted" means electronic, verbal, or written communication
-   sent to the Project Owner or the Project's representatives for the purpose
-   of discussing or improving the Work. Communication conspicuously marked
-   "Not a Contribution" is excluded.
-
-2. **Grant of Copyright License.** Subject to this Agreement, You grant the
-   Project Owner and recipients of software distributed by the Project Owner a
-   perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable
-   copyright license to reproduce, prepare derivative works of, publicly
-   display, publicly perform, sublicense, and distribute Your Contributions and
-   derivative works based on them.
-
-3. **Grant of Patent License.** Subject to this Agreement, You grant the
-   Project Owner and recipients of software distributed by the Project Owner a
-   perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable
-   (except as stated in this section) patent license to make, have made, use,
-   offer to sell, sell, import, and otherwise transfer the Work. This license
-   applies only to patent claims licensable by You that are necessarily
-   infringed by Your Contribution alone or by combination of Your Contribution
-   with the Work. If any entity institutes patent litigation against You or any
-   other entity alleging that Your Contribution or the Work constitutes direct
-   or contributory patent infringement, patent licenses granted to that entity
-   under this Agreement for that Contribution or Work terminate when the
-   litigation is filed.
-
-4. You represent that You are legally entitled to grant the licenses above. If
-   an employer has intellectual-property rights in Your Contributions, You
-   represent that You have permission to make the Contributions, the employer
-   has waived those rights, or You are otherwise authorized to contribute them.
-
-5. You represent that each Contribution is Your original creation, except for
-   submissions made under section 7. You represent that Your submission
-   includes complete details of any third-party license or other restriction,
-   including related patents and trademarks, of which You are personally aware.
-
-6. You are not expected to support Your Contributions unless You choose to do
-   so. Unless required by law or agreed to in writing, You provide Your
-   Contributions on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-   KIND, either express or implied, including warranties or conditions of
-   TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A PARTICULAR
-   PURPOSE.
-
-7. If You submit work that is not Your original creation, submit it separately
-   from a Contribution, provide complete details of its source and any license
-   or restriction of which You are personally aware, and conspicuously mark it
-   "Submitted on behalf of a third party: [name]".
-
-8. You agree to notify the Project Owner of any fact or circumstance that makes
-   these representations inaccurate in any respect.
-
-9. **Electronic Acceptance.** By posting the exact signing statement requested
-   by the CLA workflow from Your authenticated GitHub account, You confirm that
-   You have read this Agreement, intend to sign it electronically, and agree to
-   its terms. The public signature record identifies the GitHub account that
-   accepted this Agreement; it does not independently verify a person's legal
-   identity.
-
-The [CLA Privacy Policy](https://github.com/cookscodeinc/cookie-factory/blob/HEAD/cla/v2/privacy.md) describes the signature metadata
-collected and how it is used. Questions about this Agreement may be sent to
-[Cook's Code, Inc.](mailto:cookscodeinc+github@gmail.com).
+1. __Definitions. "You"__ (or __"Your"__) shall mean the copyright owner or legal entity authorized by the copyright owner that is making this Agreement with the Project. For legal entities, the entity making a Contribution and all other entities that control, are controlled by, or are under common control with that entity are considered to be a single Contributor. For the purposes of this definition, "control" means (i) the power, direct or indirect, to cause the direction or management of such entity, whether by contract or otherwise, or (ii) ownership of fifty percent (50%) or more of the outstanding shares, or (iii) beneficial ownership of such entity. "Contribution" shall mean any original work of authorship, including any modifications or additions to an existing work, that is intentionally submitted by You to the Project for inclusion in, or documentation of, any of the products owned or managed by the Project (the "Work"). For the purposes of this definition, "submitted" means any form of electronic, verbal, or written communication sent to the Project or its representatives, including but not limited to communication on electronic mailing lists, source code control systems, and issue tracking systems that are managed by, or on behalf of, the Project for the purpose of discussing and improving the Work, but excluding communication that is conspicuously marked or otherwise designated in writing by You as "Not a Contribution."
+2. Grant of Copyright License. Subject to the terms and conditions of this Agreement, You hereby grant to the Project and to recipients of software distributed by the Project a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable copyright license to reproduce, prepare derivative works of, publicly display, publicly perform, sublicense, and distribute Your Contributions and such derivative works.
+3. Grant of Patent License. Subject to the terms and conditions of this Agreement, You hereby grant to the Project and to recipients of software distributed by the Project a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable (except as stated in this section) patent license to make, have made, use, offer to sell, sell, import, and otherwise transfer the Work, where such license applies only to those patent claims licensable by You that are necessarily infringed by Your Contribution(s) alone or by combination of Your Contribution(s) with the Work to which such Contribution(s) was submitted. If any entity institutes patent litigation against You or any other entity (including a cross-claim or counterclaim in a lawsuit) alleging that your Contribution, or the Work to which you have contributed, constitutes direct or contributory patent infringement, then any patent licenses granted to that entity under this Agreement for that Contribution or Work shall terminate as of the date such litigation is filed.
+4. You represent that you are legally entitled to grant the above license. If your employer(s) has rights to intellectual property that you create that includes your Contributions, you represent that you have received permission to make Contributions on behalf of that employer, that your employer has waived such rights for your Contributions to the Project, or that your employer has executed a separate corporate contributor agreement accepted by the Project
+5. You represent that each of Your Contributions is Your original creation (see section 7 for submissions on behalf of others). You represent that Your Contribution submissions include complete details of any third-party license or other restriction (including, but not limited to, related patents and trademarks) of which you are personally aware and which are associated with any part of Your Contributions.
+6. You are not expected to provide support for Your Contributions, except to the extent You desire to provide support. You may provide support for free, for a fee, or not at all. Unless required by applicable law or agreed to in writing, You provide Your Contributions on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied, including, without limitation, any warranties or conditions of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A PARTICULAR PURPOSE.
+7. Should You wish to submit work that is not Your original creation, You may submit it to the Project separately from any Contribution, identifying the complete details of its source and of any license or other restriction (including, but not limited to, related patents, trademarks, and license agreements) of which you are personally aware, and conspicuously marking the work as "Submitted on behalf of a third-party: [named here]".
+8. You agree to notify the Project of any facts or circumstances of which you become aware that would make these representations inaccurate in any respect.
 
 ## Project-controlled automation
 
-An account such as `cookscodeinc-bot`, designated and controlled by the Project Owner for preparing commits, pull requests, reviews, and merges, acts as a tool of the Project Owner. It is not an independent Contributor or rights holder merely because of these activities, and cannot independently accept this or another legal agreement on behalf of the Project Owner. Authorized human representatives remain responsible for its use.
+An account, such as `cookscodeinc-bot`, designated and controlled by the Project for automated work, including
+the preparation of commits, pull requests, reviews and merges, acts as a tool
+of the Project and not as an independent Contributor or rights holder merely
+because of those activities. Such an account does not acquire copyright,
+patent, ownership, membership or decision-making rights under this Agreement,
+and cannot independently accept this Agreement or another legal agreement
+on behalf of the Project. The Project's authorized human representatives
+remain responsible for its use.
 
-This exemption does not exempt third-party Contributors whose work is submitted or merged using an automation account. It does not alter actual authors' rights, third-party license obligations, or rights previously granted under this Agreement.
+This exemption applies only to designated Project-controlled automation and
+does not exempt a third-party Contributor whose work is submitted or merged
+using an automation account. It does not alter any actual author's rights,
+third-party license obligations, or rights previously granted under this
+Agreement.
 
 ## Signing the agreement
 
-After reading this agreement, post the exact following statement when prompted by the CLA Assistant:
+Read the full agreement before signing. When the CLA Assistant requests your
+signature, post the following statement as a comment on your pull request:
 
 ```text
-I have read the Cookie Factory CLA v2.0 and I hereby sign the CLA
+I have read the cookie-factory CLA v2.0 and I hereby sign the CLA
 ```
 
-The [previous V1.0 agreement](https://github.com/cookscodeinc/cookie-factory/blob/40c8e8e99a183b3448f7ad6407c4d74abc5a1753/.github/CLA.md) remains available in repository history. Acceptance of V1.0 does not constitute acceptance of V2.0. Existing contributions and previously granted rights are not retroactively reassigned by this revision.
+Sign only if you are authorized to grant the rights described above. If you
+are contributing on behalf of an employer or other legal entity and are
+unsure about your authority, contact the maintainers before signing.
 
-Cookie Factory remains licensed under GPL-3.0-or-later. This agreement does not change the existing project's license.
+The Project records electronic acceptance by GitHub account. See the
+[CLA Privacy Policy](https://github.com/cookscodeinc/cookie-factory/blob/main/cla/v2/privacy.md)
+for details of the public signature record.
+
+Earlier agreements and signature records remain in repository history where
+applicable. Acceptance of V1.0 does not constitute acceptance of V2.0.
+Existing contributions and previously granted rights are not retroactively
+reassigned by this revision.
+
+The project remains licensed under GPL-3.0-or-later. This agreement
+does not itself change the license of the existing project.

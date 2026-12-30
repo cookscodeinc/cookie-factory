@@ -3,7 +3,6 @@ docker/Gemfile.lock
 docker/requirements-test.txt
 LICENSE.md
 node_modules/
-cla/v1/signatures.json
 
 # The shared dictionary is a submodule; its files are kept in its own repository.
 vendor/cspell-dictionary/

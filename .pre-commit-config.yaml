@@ -124,7 +124,6 @@ repos:
       - id: end-of-file-fixer
         name: Fix end of files
         entry: end-of-file-fixer
-        exclude: "^cla/v1/signatures[.]json$"
         language: system
         types:
           - text
