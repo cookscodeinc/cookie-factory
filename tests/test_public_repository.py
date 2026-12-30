@@ -28,7 +28,7 @@ def test_cla_workflow_is_pinned_and_uses_dedicated_storage() -> None:
         "${{ github.event.repository.default_branch }}/cla/v2/agreement.md"
     )
     assert action["with"]["custom-pr-sign-comment"] == (
-        "I have read the Cookie Factory CLA v2.0 and I hereby sign the CLA"
+        "I have read the cookie-factory CLA v2.0 and I hereby sign the CLA"
     )
     assert set(action["with"]["allowlist"].split(",")) == {
         "jcook3701",
@@ -48,7 +48,6 @@ def test_public_contribution_documents_are_present() -> None:
         ".github/CONTRIBUTING.md",
         ".github/SECURITY.md",
         "LICENSE.md",
-        "cla/v1/signatures.json",
         "cla/v2/agreement.md",
         "cla/v2/privacy.md",
     }

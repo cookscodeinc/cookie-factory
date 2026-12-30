@@ -13,7 +13,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 WORKFLOW = ROOT / ".github/workflows/cla.yml"
-PHRASE = "I have read the Cookie Factory CLA v2.0 and I hereby sign the CLA"
+PHRASE = "I have read the cookie-factory CLA v2.0 and I hereby sign the CLA"
 
 
 def test_agreement_matches_workflow() -> None:
@@ -40,7 +40,7 @@ def test_agreement_matches_workflow() -> None:
         "github-actions[bot]",
         "dependabot[bot]",
     }
-    assert (ROOT / "cla/v1/signatures.json").is_file()
+    assert not list((ROOT / "cla").rglob("signatures.json"))
     privacy = (ROOT / "cla/v2/privacy.md").read_bytes()
     page = (ROOT / "docs/jekyll/_manual/contribute/cla-privacy-policy.md").read_text()
     assert page.split("---\n", 2)[2].lstrip().encode() == privacy
