@@ -1,0 +1,55 @@
+schema_version: 1
+repository_owner: cookscodeinc
+
+templates:
+  - id: ansible-galaxy
+    name: Ansible Galaxy Cookiecutter
+    directory: ansible-galaxy-cookiecutter
+    repository: ansible-galaxy-cookiecutter
+    ref: main
+    enabled: true
+    upstream_tests: true
+
+  - id: cookiecutter
+    name: Cookiecutter Cookiecutter
+    directory: cookiecutter-cookiecutter
+    repository: cookiecutter-cookiecutter
+    ref: main
+    enabled: true
+    upstream_tests: true
+
+  - id: github-docs
+    name: GitHub Docs Cookiecutter
+    directory: github-docs-cookiecutter
+    repository: github-docs-cookiecutter
+    ref: main
+    enabled: true
+    upstream_tests: true
+    integration: github-docs
+
+  - id: python3
+    name: Python 3 Cookiecutter
+    directory: python3-cookiecutter
+    repository: python3-cookiecutter
+    ref: main
+    enabled: true
+    upstream_tests: true
+
+  - id: sphinx
+    name: Sphinx Cookiecutter
+    directory: sphinx-cookiecutter
+    repository: sphinx-cookiecutter
+    ref: main
+    enabled: true
+    upstream_tests: true
+
+  - id: typescript
+    name: TypeScript Cookiecutter
+    directory: typescript-cookiecutter
+    repository: typescript-cookiecutter
+    ref: master
+    enabled: false
+    upstream_tests: false
+    disabled_reason: >-
+      The repository has no templated project directory and Cookiecutter raises
+      NonTemplatedInputDirException. Repair the template before enabling it.

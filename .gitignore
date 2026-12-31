@@ -1,0 +1,14 @@
+build/
+.vscode/
+.env
+node_modules/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*-cookiecutter
+clubpoker
+nutri_matic
+typescript
+testing
+jcook3701.*
